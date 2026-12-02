@@ -35,6 +35,9 @@ The project is designed for a fixed-property monitoring scenario. Its patrol inp
 | **Entity candidates** | Historical candidate grouping without claiming verified identity |
 | **Temporal event correlation** | Combines observations into meaningful events across time |
 | **Deterministic security alerts** | Configurable rules for loitering, restricted-zone activity and repeat entry |
+| **Drone Operations Health** | Shows the latest persisted telemetry for the most recent patrol, its provenance and synchronization quality; unavailable values stay explicit |
+| **Operator alert lifecycle** | Acknowledge, investigate and resolve generated alerts with timestamps, history and an optional investigation note |
+| **Patrol Explorer evidence** | Ordered frame timeline, persisted observation and image evidence, event/alert references and run-scoped tracking summaries |
 | **Event DNA** | Structured event records linked to supporting evidence |
 | **Searchable memory** | SQLite relational storage and FTS5 full-text retrieval |
 | **AI Security Analyst** | Read-only LangGraph agent with evidence validation and citation checks |
@@ -81,7 +84,7 @@ flowchart TD
 7. **Rule evaluation:** Apply configured security policies and generate deterministic alerts.
 8. **Event DNA:** Assemble structured event context and supporting evidence.
 9. **Analyst investigation:** Retrieve evidence through read-only tools and generate cited answers.
-10. **Dashboard:** Present patrol history, frames, telemetry, events, alerts and analyst responses.
+10. **Dashboard:** Present persisted patrol history, frame evidence, telemetry, generated alerts and the separate operator alert workflow. The Overview does not report live drone state.
 
 ---
 
@@ -295,9 +298,9 @@ All canonical telemetry coordinates, battery values, altitude, heading and speed
 
 From the dashboard:
 
-- **Security Overview (`/`):** Review patrol summaries and alert counts.
-- **Patrol Explorer (`/patrols`, `/patrols/:runId`):** Inspect patrol frames, observations and telemetry synchronization.
-- **Events & Alerts Investigation (`/investigate`, `/events/:eventId`):** Review event evidence, Event DNA and rule decisions.
+- **Security Operations Overview (`/`):** Review aggregate metrics and the latest telemetry sample for the most recent patrol, including battery, coordinates, altitude, speed, heading, provenance and telemetry quality when available. Simulated values are labelled; absent fields remain unavailable. Connection state, flight mode and live drone status are not inferred.
+- **Patrol Explorer (`/patrols`, `/patrols/:runId`):** Inspect an ordered frame timeline, persisted observations, available frame images, telemetry quality, and associated event/alert references. Run-scoped tracker summaries describe tracking evidence, not physical identity.
+- **Events & Alerts Investigation (`/investigate`, `/events/:eventId`):** Review event evidence, Event DNA and rule decisions, manage the separate alert workflow, and retain the existing event-review workflow.
 - **AI Security Analyst (`/analyst`):** Ask investigative questions and inspect evidence citations.
 
 The scenario execution API can also be used to run supported scenarios:
@@ -305,6 +308,8 @@ The scenario execution API can also be used to run supported scenarios:
 ```text
 POST /api/scenarios/{scenario_name}/run
 ```
+
+The related read APIs are `GET /api/dashboard/summary`, `GET /api/patrols/{run_id}`, and `GET /api/patrols/{run_id}/frames`. Operator alert status is read or changed through `GET` and `POST /api/alerts/{alert_id}/workflow`; permitted transitions are `ACTIVE` -> `ACKNOWLEDGED` -> `INVESTIGATING` -> `RESOLVED`. These operator statuses do not modify generated alert severity/rule evidence or event-review status.
 
 ---
 
@@ -367,13 +372,13 @@ Evaluation results are recorded in `benchmarks/results/` and documented under `d
 
 | Evaluation | Recorded result |
 | :--- | :--- |
-| **Backend Pytest suite** | `88 passed, 1 warning` |
-| **Frontend production build** | Successful (`tsc -b && vite build`) |
-| **Event detection** | `19/19` cases |
-| **Retrieval** | `20/20` queries; `75/75` expected frame hits |
-| **Robustness** | `20/20` cases |
-| **Independent scenarios** | `14/14` (`10` development, `4` held-out) |
-| **Offline analyst evaluation** | `78/78` cases |
+| **Backend Pytest suite** | `92 passed, 1 warning` (`python -m pytest -q`) |
+| **Frontend production build** | Successful (`npm --prefix frontend run build`; `tsc -b && vite build`) |
+| **Event detection** | `19` scenarios; `10` TP, `0` FP, `0` FN; precision/recall/F1 `1.0` |
+| **Retrieval** | `20` queries; `75` true positives; micro precision/recall/F1 `1.0` |
+| **Robustness** | `20/20` cases passed |
+| **Independent scenarios** | `14` scenarios (`10` development, `4` held-out); alert precision/recall/F1 `1.0` |
+| **Offline analyst evaluation** | `78` cases; answer correctness and citation validity/completeness `1.0`, unsupported-claim rate `0.0` |
 
 ### Ablation Study
 
@@ -398,9 +403,10 @@ These results expose a weakness in the current keyword-based extraction approach
 
 A YOLOv8n and tracker validation was performed on one 25-second sample video (`vtest_25s.avi`):
 
-- `15` frames processed.
+- `15` frames indexed.
 - `51` detections.
 - `9` tracks.
+- No telemetry samples were present; all `15` frames have `missing` telemetry quality. VLM used fallback for all six selected keyframes; Gemini Vision was not validated.
 
 These are functional execution counts, not detection accuracy measurements. The video is not a real drone patrol of a property.
 
@@ -422,13 +428,13 @@ The scenario and benchmark datasets are synthetic and relatively small. The resu
 
 ## Testing
 
-Run the backend suite:
+Latest verified backend run: `92 passed, 1 warning` using the full suite. The warning is a LangChain pending-deprecation notice about the future default for `allowed_objects`.
 
 ```bash
-python -m pytest -v
+python -m pytest -q
 ```
 
-Build the frontend:
+Latest verified frontend production build succeeded:
 
 ```bash
 npm --prefix frontend run build
@@ -473,6 +479,7 @@ Deployment configuration is provided as a starting point; the application should
 - **Render Free tier:** Uses an ephemeral filesystem, so SQLite data and generated artifacts do **not** persist across service restarts, sleep/spin-downs or redeployments. Free-tier memory and CPU limits are also unsuitable for assuming that YOLO/PyTorch inference will run reliably in the hosted backend.
 - **Persistent SQLite on Render (`render.yaml`):** [`render.yaml`](render.yaml) targets a paid `starter` instance with a `1 GB` Persistent Disk mounted at `/var/data` (`SKYTRACE_DB_PATH=/var/data/demo.db`) and `--workers 1` for SQLite WAL locking — it is **not** persistent on Render's free tier. Persisting data on free hosting would require migrating away from local SQLite/filesystem storage to managed external storage/database services and separate perception workers.
 - The local CPU-based perception validation should not be confused with cloud-hosted inference validation.
+- The Overview and evidence pages report persisted API data; the deployed configuration does not provide live drone telemetry or camera streaming.
 - Gemini requires a separately configured `GEMINI_API_KEY` environment variable.
 - Do not treat the provided deployment files as proof of a persistent or production-ready deployment.
 
@@ -485,6 +492,7 @@ Deployment configuration is provided as a starting point; the application should
 - Gemini Vision and live Gemini analyst inference have not been validated.
 - The real-video YOLO check reports execution counts, not detection accuracy.
 - The full `100,000`-frame pipeline benchmark did not complete.
+- No live drone telemetry, connection/heartbeat integration, or camera streaming is implemented. Dashboard telemetry comes from persisted patrol data.
 - Candidate entity matching does not establish verified physical identity.
 - Real-time incremental drone processing has not been demonstrated.
 - Free hosting introduces storage and compute constraints.
@@ -499,7 +507,7 @@ Deployment configuration is provided as a starting point; the application should
 - Batch SQLite writes and optimize large-scale ingestion.
 - Validate live Gemini Vision and analyst workflows.
 - Add incremental video processing and real-time telemetry ingestion.
-- Expand human review and operational alert acknowledgement.
+- Add external incident ticketing/dispatch integration and multi-worker processing only with an explicit architecture decision.
 - Evaluate persistent multi-property deployment architecture.
 
 ---

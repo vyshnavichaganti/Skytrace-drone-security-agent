@@ -254,6 +254,10 @@ SQLite runs in `WAL` mode with `PRAGMA foreign_keys = ON`.
 11. `event_frames`: `(event_id, frame_id)` composite PK linking every contributing frame cleanly.
 12. `alerts`: `alert_id` (PK), `event_id` (FK), `run_id` (FK), `rule_id`, `severity`, `status`, `suppressed_count`, `cooldown_until_ts`, `rule_trace_json`, `created_at`.
 13. `event_reviews`: `review_id` (PK), `event_id` (FK), `previous_status`, `new_status`, `reviewer`, `notes`, `created_at` (append-only audit log).
+14. `alert_incident_workflows`: optional operator-managed lifecycle row created on an alert's first transition, with current status, `acknowledged_at`, `investigating_at`, `resolved_at`, investigation note and `updated_at`.
+15. `alert_incident_history`: transition history keyed to the alert, recording previous/new operator status, note and change timestamp.
+
+The two operator-workflow tables are added through additive initialization (`CREATE TABLE IF NOT EXISTS`); existing alert, event and review tables are not recreated. Before the first transition, operator status is returned as `ACTIVE` from the generated alert's creation time; a workflow row is materialized on the first transition. Generated `alerts.status`, operator lifecycle status, and `events.review_status` are separate state domains.
 
 ### Full-Text Search (`events_fts` & `observations_fts`)
 - `events_fts`: FTS5 virtual table over `zone_id`, `primary_class`, `rule_id`, `summary_text`, `vlm_text`, `review_notes`.
@@ -363,7 +367,7 @@ flowchart TD
 ### Observability
 - **Structured Logging:** Every pipeline step logs `run_id`, `stage`, `duration_ms`, and outcome.
 - **Health & Readiness:** `GET /health` checks SQLite connectivity, FTS5 availability, LLM configuration status (`llm_configured`, `analyst_mode`), and available simulated scenarios count (without leaking keys).
-- **Run Diagnostics:** `GET /api/patrols/{run_id}` returns `frames_count`, `observations_count`, `events_count`, `alerts_count`, `suppressed_alerts_count`, `severity_breakdown`, and deterministic `one_sentence_summary` alongside the stored `PatrolRun` record.
+- **Run Diagnostics:** `GET /api/patrols/{run_id}` returns `frames_count`, `observations_count`, `events_count`, `alerts_count`, `suppressed_alerts_count`, `severity_breakdown`, persisted intra-clip track summaries, and deterministic `one_sentence_summary` alongside the stored `PatrolRun` record.
 
 ---
 
@@ -371,20 +375,29 @@ flowchart TD
 
 ### Implemented FastAPI Endpoints (`backend/app/api/routes.py`, `backend/app/main.py`)
 - `GET /health` — SQLite + FTS5 readiness, `analyst_mode` (`gemini_llm` vs `deterministic_fallback`), and available simulated scenarios count.
-- `GET /api/dashboard/summary` — Live aggregate counts (`total_patrols`, `total_frames`, `total_observations`, `total_events`, `total_alerts`, `total_suppressed_alerts`), severity breakdown, recent alerts/patrols, and available scenarios.
-- `GET /api/patrols` & `GET /api/patrols/{run_id}` — List patrol runs and inspect run-level summary counts.
-- `GET /api/patrols/{run_id}/frames` — Indexed frames with observation summaries and `frame_image_url` (populated only when an actual visual image artifact exists).
+- `GET /api/dashboard/summary` — Aggregate counts, severity breakdown, recent alerts/patrols, available scenarios, and persisted telemetry summary for the latest patrol in the returned recent-patrol list (up to 10 patrols).
+- `GET /api/patrols` & `GET /api/patrols/{run_id}` — List patrol runs and inspect run-level summary counts and persisted track evidence, including available first/last observed frames, appearance counts, and continuity metrics.
+- `GET /api/patrols/{run_id}/frames` — Ordered indexed frames with observation summaries, telemetry quality, associated event/alert IDs, and `frame_image_url` (populated only when an actual visual image artifact exists).
 - `GET /api/patrols/{run_id}/observations` — Filterable & FTS5-searchable `UnifiedObservation` timeline (`object_label`, `zone_id`, `source_type`, `start_ts_sec`, `end_ts_sec`, `q`).
 - `GET /api/patrols/{run_id}/events` & `GET /api/patrols/{run_id}/alerts` — Filterable correlated `SecurityEvent` and `Alert` records.
-- `GET /api/events/{event_id}` & `GET /api/events/{event_id}/dna` — Full event investigation payload (event, supporting observations, alerts, candidate entities) and structured **Event DNA**.
+- `GET /api/events/{event_id}` & `GET /api/events/{event_id}/dna` — Full event investigation payload (event, supporting observations, alerts, operator alert workflows, candidate entities) and structured **Event DNA**.
 - `POST /api/events/{event_id}/review` — Append human-in-the-loop audit review (`EventReview`) and update event review status.
+- `GET /api/alerts/{alert_id}/workflow` & `POST /api/alerts/{alert_id}/workflow` — Read or transition the separate operator alert lifecycle (`ACTIVE` → `ACKNOWLEDGED` → `INVESTIGATING` → `RESOLVED`), including timestamps and history; does not alter generated alert status or event review status.
+- **Patrol Explorer:** `PatrolExplorerPage` displays the ordered frame evidence timeline, lets operators inspect persisted observations for a selected frame, and labels run-scoped tracker summaries as tracking evidence rather than verified physical identity. Missing values remain unavailable; the page does not stream live video or draw synthetic detections.
 - `GET /api/entities/{entity_id}/history` — Historical appearances and observations with explicit `is_identity_verified=False` and uncertainty disclaimer.
 - `POST /api/analyst/ask` & `POST /api/analyst/summary` — Read-only `SecurityAnalystAgent` endpoints returning cited IDs, tool traces, uncertainty notes, evidence gaps, and `mode_used`.
 - `GET /api/scenarios` & `POST /api/scenarios/{scenario_name}/run` — List and deterministically execute JSON simulated patrol scenarios into SQLite.
 - `GET /api/artifacts/frames/{run_id}/{filename}` — Path-traversal-guarded keyframe image serving.
 
+### Persisted Telemetry, Operator Workflow and Patrol Evidence
+
+- The Overview reads `recent_patrols[0]` and its latest stored telemetry sample from `/api/dashboard/summary`. It displays only sample fields actually present (battery, latitude/longitude, altitude, speed and heading), labels the sample provenance (for example `SIMULATED TELEMETRY`), and shows its patrol-relative timestamp. The telemetry quality is taken from the latest persisted frame for that patrol and can be `matched`, `interpolated`, `stale` or `missing`; it is not a live heartbeat or a claim that the sample and frame are simultaneous. Missing values are shown as unavailable. No connection state, flight mode, GPS lock or live drone status is inferred.
+- `GET /api/patrols/{run_id}/frames` returns persisted frames in order, frame index/time, observation count and labels, frame-linked telemetry and quality, event/alert references, and an image URL only when an image artifact exists. The existing artifact route serves that persisted image; it does not provide a stream or synthesize detections.
+- `GET /api/patrols/{run_id}` includes track summaries derived from persisted track/detection records: tracker ID, first/last frame and time when derivable, observed-frame count, gap count and continuity score. Track IDs remain patrol-scoped tracking labels, not verified real-world identities; gaps do not imply a lost/reacquired conclusion.
+- `GET` and `POST /api/alerts/{alert_id}/workflow` read or persist the operator workflow. The only transitions are `ACTIVE` → `ACKNOWLEDGED` → `INVESTIGATING` → `RESOLVED`; invalid transitions return `409` and unknown alert IDs return `404`. Transition timestamps and optional investigation notes are persisted with history. Generated alert evidence/rules and event-review state remain unchanged.
+
 ### React + Vite Dashboard Views (`frontend/src/pages/`)
-1. **`DashboardPage` (`/`):** Live KPI cards from `/api/dashboard/summary`, scenario runner (`POST /api/scenarios/{scenario_name}/run`), recent patrols, and recent alerts.
-2. **`PatrolExplorerPage` (`/patrols`, `/patrols/:runId`):** Patrol selector, frame timeline showing actual images for visual frames and `Text Frame — No Rendered Video` for simulated text frames, telemetry sync status, and searchable observations (`q`, `zone_id`, `source_type`).
-3. **`InvestigationPage` (`/investigate`, `/events/:eventId`):** Event & alert selector, full **Event DNA** breakdown, rule evaluation trace, entity history lookup (`is_identity_verified=False` warning banner), and HITL `EventReview` form.
+1. **`DashboardPage` (`/`):** Aggregate API metrics, Drone Operations Health using persisted telemetry for the most recent patrol, scenario runner (`POST /api/scenarios/{scenario_name}/run`), recent patrols and alerts. Telemetry provenance is labelled and missing fields are not replaced with guessed live status.
+2. **`PatrolExplorerPage` (`/patrols`, `/patrols/:runId`):** Patrol selector, ordered frame evidence timeline, persisted image/observation inspection, telemetry quality, event/alert references and run-scoped tracking summaries. Text-simulated frames are identified as having no rendered video.
+3. **`InvestigationPage` (`/investigate`, `/events/:eventId`):** Event & alert selector, full **Event DNA** breakdown, rule evaluation trace, separate operator alert lifecycle controls/history, entity history lookup (`is_identity_verified=False` warning banner), and existing HITL `EventReview` form.
 4. **`AnalystPage` (`/analyst`):** Patrol-scoped or cross-patrol conversational Q&A, Shift Summary trigger, `mode_used` (`deterministic_fallback` vs `gemini_llm`) indicator, clickable event citations linking to `/events/:eventId`, tool execution trace, and uncertainty/evidence-gap callouts.

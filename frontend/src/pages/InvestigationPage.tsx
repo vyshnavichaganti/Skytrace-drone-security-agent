@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { apiClient, API_BASE_URL } from "../api/client";
 import {
@@ -11,6 +11,8 @@ import {
 import type {
   EntityHistoryResponse,
   EventDetailResponse,
+  AlertIncidentStatus,
+  AlertIncidentWorkflow,
   PatrolFrameItem,
   PatrolRun,
   ReviewStatus,
@@ -40,6 +42,12 @@ export function InvestigationPage() {
   const [reviewNotes, setReviewNotes] = useState("");
   const [submittingReview, setSubmittingReview] = useState(false);
   const [reviewFeedback, setReviewFeedback] = useState<string | null>(null);
+  const [incidentNotes, setIncidentNotes] = useState<Record<string, string>>({});
+  const [incidentSaving, setIncidentSaving] = useState<Record<string, boolean>>({});
+  const [incidentFeedback, setIncidentFeedback] = useState<
+    Record<string, { tone: "success" | "error"; message: string }>
+  >({});
+  const incidentRequests = useRef(new Set<string>());
   const [entityLoading, setEntityLoading] = useState(false);
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
   const [reloadSeq, setReloadSeq] = useState(0);
@@ -164,6 +172,59 @@ export function InvestigationPage() {
       setError(err instanceof Error ? err.message : "Failed to submit review");
     } finally {
       setSubmittingReview(false);
+    }
+  }
+
+  async function handleAlertIncidentTransition(
+    alertId: string,
+    newStatus: AlertIncidentStatus
+  ) {
+    if (incidentRequests.current.has(alertId)) return;
+    incidentRequests.current.add(alertId);
+    setIncidentSaving((current) => ({ ...current, [alertId]: true }));
+    setIncidentFeedback((current) => {
+      const next = { ...current };
+      delete next[alertId];
+      return next;
+    });
+
+    try {
+      const workflow = await apiClient.transitionAlertIncident(alertId, {
+        new_status: newStatus,
+        investigation_note:
+          newStatus === "INVESTIGATING" ? (incidentNotes[alertId] ?? "").trim() : "",
+      });
+      setDetail((current) =>
+        current
+          ? {
+              ...current,
+              alert_incident_workflows: {
+                ...current.alert_incident_workflows,
+                [alertId]: workflow,
+              },
+            }
+          : current
+      );
+      setIncidentNotes((current) => ({ ...current, [alertId]: "" }));
+      setIncidentFeedback((current) => ({
+        ...current,
+        [alertId]: {
+          tone: "success",
+          message: `Operator status saved as ${workflow.status}.`,
+        },
+      }));
+    } catch (err) {
+      setIncidentFeedback((current) => ({
+        ...current,
+        [alertId]: {
+          tone: "error",
+          message:
+            err instanceof Error ? err.message : "Failed to update operator alert status.",
+        },
+      }));
+    } finally {
+      incidentRequests.current.delete(alertId);
+      setIncidentSaving((current) => ({ ...current, [alertId]: false }));
     }
   }
 
@@ -342,6 +403,20 @@ export function InvestigationPage() {
                     const frameIds = Array.isArray(al.rule_trace.frame_ids)
                       ? (al.rule_trace.frame_ids as string[])
                       : detail.event.dna.source_frame_ids;
+                    const workflow: AlertIncidentWorkflow =
+                      detail.alert_incident_workflows[al.alert_id] ?? {
+                        alert_id: al.alert_id,
+                        status: "ACTIVE",
+                        active_at: al.created_at,
+                        acknowledged_at: null,
+                        investigating_at: null,
+                        resolved_at: null,
+                        investigation_note: "",
+                        updated_at: al.created_at,
+                        history: [],
+                      };
+                    const saving = incidentSaving[al.alert_id] ?? false;
+                    const feedback = incidentFeedback[al.alert_id];
                     return (
                     <div
                       key={al.alert_id}
@@ -365,6 +440,101 @@ export function InvestigationPage() {
                       <p className="text-xs leading-relaxed text-slate-200">
                         {String(al.rule_trace.explanation ?? detail.event.dna.rule_evaluation.reason ?? "")}
                       </p>
+                      <div className="space-y-2 rounded border border-cyan-500/20 bg-cyan-950/10 p-3">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div className="flex items-center gap-2 text-xs">
+                            <span className="text-slate-400">Operator status</span>
+                            <ProvenanceBadge label={workflow.status} />
+                          </div>
+                          {workflow.status === "ACTIVE" ? (
+                            <button
+                              type="button"
+                              disabled={saving}
+                              onClick={() =>
+                                void handleAlertIncidentTransition(
+                                  al.alert_id,
+                                  "ACKNOWLEDGED"
+                                )
+                              }
+                              className="rounded border border-cyan-500/40 px-2.5 py-1 text-xs font-medium text-cyan-200 hover:bg-cyan-500/10 disabled:cursor-not-allowed disabled:opacity-50"
+                            >
+                              {saving ? "Saving..." : "Acknowledge"}
+                            </button>
+                          ) : null}
+                          {workflow.status === "ACKNOWLEDGED" ? (
+                            <div className="flex w-full flex-col gap-2 sm:w-auto sm:min-w-64 sm:flex-row">
+                              <textarea
+                                aria-label={`Investigation note for ${al.alert_id}`}
+                                value={incidentNotes[al.alert_id] ?? ""}
+                                onChange={(event) =>
+                                  setIncidentNotes((current) => ({
+                                    ...current,
+                                    [al.alert_id]: event.target.value,
+                                  }))
+                                }
+                                maxLength={2000}
+                                placeholder="Optional investigation note"
+                                rows={2}
+                                className="min-w-0 flex-1 rounded border border-slate-700 bg-slate-950 px-2 py-1.5 text-xs text-slate-100 placeholder:text-slate-500 focus:border-cyan-500 focus:outline-none"
+                              />
+                              <button
+                                type="button"
+                                disabled={saving}
+                                onClick={() =>
+                                  void handleAlertIncidentTransition(
+                                    al.alert_id,
+                                    "INVESTIGATING"
+                                  )
+                                }
+                                className="self-start rounded border border-amber-500/40 px-2.5 py-1 text-xs font-medium text-amber-200 hover:bg-amber-500/10 disabled:cursor-not-allowed disabled:opacity-50"
+                              >
+                                {saving ? "Saving..." : "Start investigation"}
+                              </button>
+                            </div>
+                          ) : null}
+                          {workflow.status === "INVESTIGATING" ? (
+                            <button
+                              type="button"
+                              disabled={saving}
+                              onClick={() =>
+                                void handleAlertIncidentTransition(al.alert_id, "RESOLVED")
+                              }
+                              className="rounded border border-emerald-500/40 px-2.5 py-1 text-xs font-medium text-emerald-200 hover:bg-emerald-500/10 disabled:cursor-not-allowed disabled:opacity-50"
+                            >
+                              {saving ? "Saving..." : "Resolve"}
+                            </button>
+                          ) : null}
+                        </div>
+                        <div className="space-y-1 text-[11px] text-slate-400">
+                          <p>Active: {new Date(workflow.active_at).toLocaleString()}</p>
+                          {workflow.history.map((entry, index) => (
+                            <div
+                              key={`${entry.changed_at}-${index}`}
+                              className="flex flex-wrap items-baseline gap-x-1.5"
+                            >
+                              <span>
+                                {entry.previous_status} → {entry.new_status} ·{" "}
+                                {new Date(entry.changed_at).toLocaleString()}
+                              </span>
+                              {entry.note ? (
+                                <span className="text-slate-300">Note: {entry.note}</span>
+                              ) : null}
+                            </div>
+                          ))}
+                        </div>
+                        {feedback ? (
+                          <p
+                            role={feedback.tone === "error" ? "alert" : "status"}
+                            className={`text-xs ${
+                              feedback.tone === "error"
+                                ? "text-rose-300"
+                                : "text-emerald-300"
+                            }`}
+                          >
+                            {feedback.message}
+                          </p>
+                        ) : null}
+                      </div>
                       <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
                         <span className="text-slate-400">Supporting Frames:</span>
                         {frameIds.length === 0 ? (

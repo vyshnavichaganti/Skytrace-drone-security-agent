@@ -15,7 +15,7 @@ SKYTRACE is a local-first, evidence-first drone security analysis system. It ing
 1. **Evidence Before Explanation:** The analyst agent must retrieve stored SQLite/Event DNA records via tools before answering. Missing evidence yields an explicit gap statement rather than hallucinated events.
 2. **Deterministic Alert Authority:** Only Python rules in `backend/app/alerts/` may generate or escalate security alerts. LLMs/VLMs enrich context and explain evidence; they never independently authorize security actions.
 3. **Strict Identity Discipline:** Intra-clip object tracking (`tracker_id`) is explicitly distinguished from cross-clip or post-occlusion visual similarity (`visual_similarity_candidate`). SKYTRACE never claims two observations are physically the same person or vehicle based solely on appearance.
-4. **Origin Provenance:** Real video observations (`observed_video`) are stored and labeled separately from simulated telemetry (`simulated_telemetry`) or synthetic test scenarios (`synthetic_scenario`).
+4. **Origin Provenance:** Real video observations (`observed_video`) are stored and labeled separately from simulated telemetry (`simulated_telemetry`), ingested telemetry logs, or synthetic test scenarios (`synthetic_scenario`).
 5. **Graceful Degradation:** Missing telemetry, VLM outages, missing API keys, or noisy detections degrade `evidence_quality` transparently without crashing the pipeline.
 
 ---
@@ -62,8 +62,8 @@ SKYTRACE is a local-first, evidence-first drone security analysis system. It ing
 
 ### F4. Simulated Drone Telemetry Ingestion (`backend/app/telemetry/`)
 - **Behavior:**
-  - Ingests JSON/CSV patrol telemetry logs from `data/simulated/` or generates deterministic simulated patrol trajectories aligned to a video duration (GPS lat/lon, local site coordinates `(x, y)` in meters, altitude `alt_m`, heading `heading_deg`, speed `speed_mps`, battery `%`, active `camera_zone_hint`, `patrol_id`).
-  - Every telemetry row carries `data_origin="simulated_telemetry"`.
+  - Ingests JSON/CSV patrol telemetry logs or generates deterministic simulated patrol trajectories aligned to a video duration (GPS lat/lon, local site coordinates `(x, y)` in meters, altitude `alt_m`, heading `heading_deg`, speed `speed_mps`, battery `%`, active `camera_zone_hint`, `patrol_id`).
+  - Simulated telemetry rows carry `data_origin="simulated_telemetry"`; ingested samples retain their ingested provenance.
   - Synchronization service aligns video `media_timestamp_sec` to nearest telemetry sample within `max_sync_delta_sec` (default 2.0s), linearly interpolating pose when bounded by two samples, or tagging `telemetry_quality="missing"` when unavailable/out of range.
 - **Acceptance Criteria:** Handles exact match, bounded interpolation, gaps, and completely absent telemetry files cleanly.
 
@@ -92,7 +92,7 @@ SKYTRACE is a local-first, evidence-first drone security analysis system. It ing
 - **Behavior:**
   - SQLite database (`WAL` mode, foreign keys enabled) + FTS5 virtual tables (`events_fts` and `observations_fts`) indexing event summaries, descriptions, colors, vehicle models, zone names, object classes, VLM descriptions, rule names, and review notes.
   - Query sanitization (`_sanitize_fts_query`) blocks raw FTS5 syntax errors on malformed user strings while supporting quoted phrases, hyphenated terms, and alphanumeric variants (`F150` ↔ `F-150`).
-  - Stores normalized tables (`patrol_runs`, `frames`, `telemetry_samples`, `detections`, `tracks`, `observations`, `entities`, `entity_appearances`, `events`, `event_frames`, `alerts`, `event_reviews`, `vlm_analyses`) plus a unified **Event DNA** JSON payload.
+  - Stores normalized tables (`patrol_runs`, `frames`, `telemetry_samples`, `detections`, `tracks`, `observations`, `entities`, `entity_appearances`, `events`, `event_frames`, `alerts`, `event_reviews`, `alert_incident_workflows`, `alert_incident_history`, `vlm_analyses`) plus a unified **Event DNA** JSON payload.
   - Supports structured filters (`zone_id`, `severity`, `start_ts`, `end_ts`, `rule_id`, `review_status`, `data_origin`) combined with FTS5 BM25 keyword search.
 - **Acceptance Criteria:** Every event resolves a complete Event DNA object even when optional links (telemetry or VLM) are missing; malformed queries never raise SQLite FTS5 syntax exceptions.
 
@@ -119,8 +119,15 @@ SKYTRACE is a local-first, evidence-first drone security analysis system. It ing
 ### F11. Human-in-the-Loop (HITL) Review (`backend/app/memory/` + API + UI)
 - **Behavior:**
   - Analysts can submit reviews via `POST /api/events/{event_id}/review` (`confirmed`, `false_positive`, `escalated`, or `needs_context`) with reviewer name and rationale notes.
-  - Appends immutable audit entries to `event_reviews` and updates current status on `events`/`alerts` + re-indexes FTS5 so future analyst queries reflect human feedback.
+  - Appends immutable audit entries to `event_reviews` and updates the event review status + re-indexes FTS5 so future analyst queries reflect human feedback. This event review status is separate from operator alert lifecycle status.
 - **Acceptance Criteria:** Review history preserves every status transition chronologically; future analyst queries see the confirmed/false-positive disposition.
+
+### F11a. Operator Alert Incident Lifecycle
+- **Behavior:**
+  - Operators manage an individual generated alert via `GET` and `POST /api/alerts/{alert_id}/workflow` through `ACTIVE` → `ACKNOWLEDGED` → `INVESTIGATING` → `RESOLVED`.
+  - A newly generated alert is presented with operator status `ACTIVE`; the current status is persisted on first transition. The workflow stores transition timestamps/history and an optional note supplied when investigation starts in additive SQLite tables.
+  - Operator lifecycle status is independent of generated `Alert.status` and `Event.review_status`; transitions do not modify alert severity, rule trace, cooldown, deduplication, or event-review state.
+- **Acceptance Criteria:** Only the next transition in the sequence is accepted. Invalid transitions return HTTP `409`, unknown alert IDs return `404`, and workflow status/history survive API/database reinitialization.
 
 ### F12. Error Handling, Observability & Diagnostics
 - **Behavior:**
@@ -142,8 +149,23 @@ SKYTRACE is a local-first, evidence-first drone security analysis system. It ing
 
 ### F15. FastAPI Backend & React Security Intelligence Dashboard (`backend/app/api/`, `backend/app/main.py`, `frontend/`)
 - **Behavior:**
-  - Exposes live SQLite memory, deterministic scenario execution, Event DNA inspection, HITL review submission, entity history lookup, and read-only `SecurityAnalystAgent` endpoints over REST (`GET /health`, `/api/dashboard/summary`, `/api/patrols/*`, `/api/events/*`, `/api/entities/{entity_id}/history`, `/api/analyst/*`, `/api/scenarios/*`).
+  - Exposes persisted SQLite memory, deterministic scenario execution, Event DNA inspection, HITL review submission, operator alert lifecycle, entity history lookup, and read-only `SecurityAnalystAgent` endpoints over REST (`GET /health`, `/api/dashboard/summary`, `/api/patrols/*`, `/api/events/*`, `/api/alerts/{alert_id}/workflow`, `/api/entities/{entity_id}/history`, `/api/analyst/*`, `/api/scenarios/*`).
   - React + Vite + TypeScript + Tailwind CSS dashboard (`DashboardPage`, `PatrolExplorerPage`, `InvestigationPage`, `AnalystPage`) consuming actual API responses via `VITE_API_BASE_URL` without hardcoded metrics or fabricated visual media.
+
+### F16. Patrol Explorer Evidence & Tracking Intelligence
+- **Behavior:**
+  - Shows an ordered frame timeline using persisted frame sequence/index and patrol-relative timestamp, observation counts and object labels, telemetry quality, and frame-linked event/alert references.
+  - Allows inspection of the persisted frame image when available and the actual observations associated with a selected frame. Object class, confidence, tracker ID, and timestamps are shown only from stored observation data; missing confidence is identified as unavailable.
+  - Displays stored intra-clip track summaries with first/last observed frames and times when derivable from detections, appearance count, gap count, and continuity score. Tracker IDs remain run-scoped tracking labels and are not represented as verified physical identity; gaps are not labeled lost/reacquired.
+  - Labels observed video evidence separately from simulated/synthetic patrol data and does not provide live streaming, fabricated video, or synthetic bounding boxes.
+- **Acceptance Criteria:** Empty patrols and missing telemetry/confidence remain graceful and explicit; frame/event evidence and existing image artifact behavior are preserved.
+
+### F17. Drone Operations Health
+- **Behavior:**
+  - The Security Operations Overview uses `GET /api/dashboard/summary` and the latest stored telemetry sample for the first (most recent) patrol in the endpoint's recent-patrol list. It displays only persisted battery percentage, GPS coordinates/availability, altitude, speed and heading when present.
+  - Labels simulated telemetry as `SIMULATED TELEMETRY` and ingested telemetry according to its provenance. Displays the sample timestamp as patrol-relative, plus telemetry quality (`matched`, `interpolated`, `stale` or `missing`) from the latest persisted frame for that patrol.
+  - Missing sample fields and missing/stale telemetry remain `Unknown` or `Unavailable`. The panel does not report connection status, flight mode, GPS lock, heartbeat, or live drone status.
+- **Acceptance Criteria:** No telemetry values or operational states are fabricated; the dashboard metrics and existing layout remain otherwise unchanged.
 
 ---
 

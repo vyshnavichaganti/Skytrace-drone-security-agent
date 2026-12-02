@@ -293,6 +293,111 @@ export function DashboardPage() {
         ))}
       </div>
 
+      {(() => {
+        const latestRun = summary.recent_patrols[0];
+        const latestTelemetry = latestRun
+          ? summary.patrol_latest_telemetry?.[latestRun.run_id]
+          : undefined;
+        const telemetryQuality = latestRun
+          ? summary.patrol_latest_telemetry_quality?.[latestRun.run_id] ?? "Unknown"
+          : "Unknown";
+        const telemetryOrigin =
+          latestTelemetry?.data_origin ?? latestRun?.telemetry_origin ?? "none";
+        const sourceLabel =
+          telemetryOrigin === "simulated_telemetry"
+            ? "SIMULATED TELEMETRY"
+            : telemetryOrigin === "ingested_log"
+              ? "INGESTED TELEMETRY"
+              : "TELEMETRY SOURCE UNAVAILABLE";
+        const gps =
+          latestTelemetry?.lat != null && latestTelemetry.lon != null
+            ? `${latestTelemetry.lat.toFixed(5)}, ${latestTelemetry.lon.toFixed(5)}`
+            : "Unavailable";
+
+        return (
+          <section className="rounded-xl border border-slate-800 bg-slate-900/60 p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-300">
+                  Drone Operations Health
+                </h2>
+                {latestRun ? (
+                  <p className="mt-1 font-mono text-[11px] text-slate-500">
+                    Latest patrol: {latestRun.run_id}
+                  </p>
+                ) : null}
+              </div>
+              <span
+                className={`rounded border px-2 py-0.5 text-[10px] font-semibold tracking-wider ${
+                  telemetryOrigin === "simulated_telemetry"
+                    ? "border-amber-500/40 bg-amber-500/10 text-amber-200"
+                    : "border-slate-700 bg-slate-800 text-slate-300"
+                }`}
+              >
+                {sourceLabel}
+              </span>
+            </div>
+
+            <div className="mt-3 grid grid-cols-2 gap-3 text-xs sm:grid-cols-4 lg:grid-cols-7">
+              <div>
+                <p className="text-slate-500">Battery</p>
+                <p className="mt-1 font-mono text-slate-200">
+                  {latestTelemetry?.battery_pct != null
+                    ? `${latestTelemetry.battery_pct.toFixed(1)}%`
+                    : "Unavailable"}
+                </p>
+              </div>
+              <div>
+                <p className="text-slate-500">GPS coordinates</p>
+                <p className="mt-1 font-mono text-slate-200">{gps}</p>
+              </div>
+              <div>
+                <p className="text-slate-500">Altitude</p>
+                <p className="mt-1 font-mono text-slate-200">
+                  {latestTelemetry?.alt_m != null
+                    ? `${latestTelemetry.alt_m.toFixed(1)} m`
+                    : "Unavailable"}
+                </p>
+              </div>
+              <div>
+                <p className="text-slate-500">Speed</p>
+                <p className="mt-1 font-mono text-slate-200">
+                  {latestTelemetry?.speed_mps != null
+                    ? `${latestTelemetry.speed_mps.toFixed(1)} m/s`
+                    : "Unavailable"}
+                </p>
+              </div>
+              <div>
+                <p className="text-slate-500">Heading</p>
+                <p className="mt-1 font-mono text-slate-200">
+                  {latestTelemetry?.heading_deg != null
+                    ? `${latestTelemetry.heading_deg.toFixed(0)}°`
+                    : "Unavailable"}
+                </p>
+              </div>
+              <div>
+                <p className="text-slate-500">Telemetry quality</p>
+                <p className="mt-1 font-mono capitalize text-slate-200">
+                  {telemetryQuality}
+                </p>
+              </div>
+              <div>
+                <p className="text-slate-500">Telemetry timestamp</p>
+                <p className="mt-1 font-mono text-slate-200">
+                  {latestTelemetry
+                    ? `T+${latestTelemetry.timestamp_sec.toFixed(1)}s`
+                    : "Unavailable"}
+                </p>
+                <p className="text-[10px] text-slate-500">Patrol-relative</p>
+              </div>
+            </div>
+            <p className="mt-3 text-[11px] text-slate-500">
+              Recorded telemetry only; this is not a live drone or connection status.
+            </p>
+          </section>
+        );
+      })()}
+
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <section className="rounded-xl border border-slate-800 bg-slate-900/60 p-5 space-y-4">
           <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-300">

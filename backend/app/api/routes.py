@@ -18,6 +18,7 @@ from backend.app.api.deps import ServiceContainer, get_services
 from backend.app.api.schemas import (
     AnalystAskRequest,
     AnalystSummaryRequest,
+    AlertIncidentTransitionRequest,
     DashboardSummaryResponse,
     EntityHistoryResponse,
     EventDetailResponse,
@@ -30,10 +31,11 @@ from backend.app.api.schemas import (
     ScenarioRunResponse,
 )
 from backend.app.event_engine.correlator import TemporalEventCorrelator
-from backend.app.memory.db import RecordNotFoundError
+from backend.app.memory.db import InvalidAlertTransitionError, RecordNotFoundError
 from backend.app.perception.text_perceiver import ingest_text_scenario, load_text_scenario
 from backend.app.schemas import (
     Alert,
+    AlertIncidentWorkflow,
     AlertSeverity,
     AlertStatus,
     EntityProfile,
@@ -43,6 +45,7 @@ from backend.app.schemas import (
     PatrolRun,
     ReviewStatus,
     SecurityEvent,
+    TelemetryQuality,
     TelemetrySample,
     UnifiedObservation,
 )
@@ -130,12 +133,16 @@ def get_dashboard_summary(
     recent_patrols = services.repo.list_patrol_runs(limit=10)
     scenarios = _list_available_scenarios(services.scenarios_dir)
     patrol_latest_telemetry: dict[str, TelemetrySample] = {}
+    patrol_latest_telemetry_quality: dict[str, TelemetryQuality] = {}
     patrol_summaries_brief: dict[str, dict[str, Any]] = {}
     for run in recent_patrols:
         samples = services.repo.list_telemetry_samples(run.run_id)
         if samples:
             patrol_latest_telemetry[run.run_id] = samples[-1]
         p_frames = services.repo.list_frames(run.run_id)
+        if p_frames:
+            latest_frame = max(p_frames, key=lambda frame: frame.timestamp_sec)
+            patrol_latest_telemetry_quality[run.run_id] = latest_frame.telemetry_quality
         p_events = services.repo.list_events(run_id=run.run_id, limit=500)
         p_alerts = services.repo.list_alerts(run_id=run.run_id, limit=500)
         first_wall = next((f.wall_ts_utc.isoformat() for f in p_frames if f.wall_ts_utc is not None), None)
@@ -175,6 +182,7 @@ def get_dashboard_summary(
         recent_patrols=recent_patrols,
         available_scenarios=scenarios,
         patrol_latest_telemetry=patrol_latest_telemetry,
+        patrol_latest_telemetry_quality=patrol_latest_telemetry_quality,
         alert_incident_times=alert_incident_times,
         patrol_summaries_brief=patrol_summaries_brief,
     )
@@ -211,6 +219,7 @@ def get_patrol_detail(
         suppressed_alerts_count=summary.suppressed_alerts_count,
         severity_breakdown=sev_breakdown,
         one_sentence_summary=summary.one_sentence_summary,
+        tracks=services.repo.list_patrol_track_summaries(run_id),
     )
 
 
@@ -227,6 +236,7 @@ def list_patrol_frames(
         for s in services.repo.list_telemetry_samples(run_id)
         if s.sample_id is not None
     }
+    frame_references = services.repo.get_patrol_frame_references(run_id)
 
     by_frame: dict[str, list[UnifiedObservation]] = {}
     for obs in obs_list:
@@ -238,6 +248,7 @@ def list_patrol_frames(
         image_url: Optional[str] = None
         if frame.keyframe_path and Path(frame.keyframe_path).exists():
             image_url = f"/api/artifacts/frames/{run_id}/{Path(frame.keyframe_path).name}"
+        event_ids, alert_ids = frame_references.get(frame.frame_id, ([], []))
         items.append(
             PatrolFrameItem(
                 frame=frame,
@@ -251,6 +262,8 @@ def list_patrol_frames(
                     if frame.telemetry_sample_id is not None
                     else None
                 ),
+                event_ids=event_ids,
+                alert_ids=alert_ids,
             )
         )
     return items
@@ -338,6 +351,46 @@ def list_patrol_alerts(
         rule_id=rule_id,
         limit=limit,
     )
+
+
+@router.get(
+    "/api/alerts/{alert_id}/workflow",
+    response_model=AlertIncidentWorkflow,
+    tags=["alerts"],
+)
+def get_alert_incident_workflow(
+    alert_id: str,
+    services: ServiceContainer = Depends(get_services),
+) -> AlertIncidentWorkflow:
+    workflow = services.repo.get_alert_incident_workflow(alert_id)
+    if workflow is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Alert '{alert_id}' not found.",
+        )
+    return workflow
+
+
+@router.post(
+    "/api/alerts/{alert_id}/workflow",
+    response_model=AlertIncidentWorkflow,
+    tags=["alerts"],
+)
+def transition_alert_incident_workflow(
+    alert_id: str,
+    body: AlertIncidentTransitionRequest,
+    services: ServiceContainer = Depends(get_services),
+) -> AlertIncidentWorkflow:
+    try:
+        return services.repo.transition_alert_incident_workflow(
+            alert_id,
+            body.new_status,
+            investigation_note=body.investigation_note,
+        )
+    except RecordNotFoundError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+    except InvalidAlertTransitionError as exc:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
 
 
 def _build_event_recommended_actions(
@@ -442,6 +495,9 @@ def get_event_detail(
         if (obs := services.repo.get_observation(oid)) is not None
     ]
     alerts = services.repo.list_alerts(event_id=event_id, limit=50)
+    alert_incident_workflows = services.repo.list_alert_incident_workflows(
+        [alert.alert_id for alert in alerts]
+    )
     entities = [
         ent
         for eid in event.dna.entity_references
@@ -452,6 +508,7 @@ def get_event_detail(
         event=event,
         observations=observations,
         alerts=alerts,
+        alert_incident_workflows=alert_incident_workflows,
         entities=entities,
         recommended_actions=recommended_actions,
     )

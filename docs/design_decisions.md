@@ -87,9 +87,9 @@
 
 ### ADR-012: Decoupled FastAPI Service Container & Read-Only Analyst Boundary
 - **Context:** Milestone 8 exposes SQLite telemetry/perception memory, Event DNA, deterministic alert triggers, HITL reviews, and `SecurityAnalystAgent` Q&A over HTTP to a separate React + Vite dashboard without duplicating business logic or letting the analyst mutate database state.
-- **Decision:** Wire one shared `ServiceContainer` in FastAPI lifespan (`backend/app/api/deps.py`, `backend/app/main.py`) wrapping `EventMemoryRepository`, `ZoneManager`, `RulesRegistry`, and `SecurityAnalystAgent`. Keep `/api/analyst/*` strictly read-only, isolate state mutations to deterministic endpoints (`POST /api/scenarios/{scenario_name}/run` and `POST /api/events/{event_id}/review`), and configure CORS + `VITE_API_BASE_URL` cleanly via environment settings.
+- **Decision:** Wire one shared `ServiceContainer` in FastAPI lifespan (`backend/app/api/deps.py`, `backend/app/main.py`) wrapping `EventMemoryRepository`, `ZoneManager`, `RulesRegistry`, and `SecurityAnalystAgent`. Keep `/api/analyst/*` strictly read-only, isolate state mutations to deterministic endpoints (`POST /api/scenarios/{scenario_name}/run`, `POST /api/events/{event_id}/review`, and `POST /api/alerts/{alert_id}/workflow`), and persist operator alert status separately from both generated `Alert.status` and event review status using additive SQLite tables. Configure CORS + `VITE_API_BASE_URL` cleanly via environment settings.
 - **Consequences:**
-  - *Pros:* Backend remains the single source of truth; frontend renders strictly persisted backend responses; FastAPI `TestClient` tests execute against isolated temporary SQLite databases with zero network dependencies.
+  - *Pros:* Backend remains the single source of truth; frontend renders strictly persisted backend responses; alert lifecycle transitions retain timestamps/history without mutating alert-generation evidence; FastAPI `TestClient` tests execute against isolated temporary SQLite databases with zero network dependencies.
   - *Cons:* Interactive scenario execution via HTTP currently supports simulated JSON scenarios (`POST /api/scenarios/{scenario_name}/run`), while video upload/streaming ingestion remains a backend pipeline CLI/module concern.
 
 ### ADR-013: Repeat-Entry Departure Semantics, Scenario Replay Isolation & Conversational Analyst Guard
@@ -128,6 +128,27 @@
 - **Consequences:**
   - *Pros:* Guarantees defense-in-depth enforcement that persons never accumulate cross-patrol visit history or persistent clothing-based identity, while preserving single-patrol loitering/restricted-zone detection and cross-patrol vehicle candidate investigation.
   - *Cons:* Repeat visits by the same human across different patrols are intentionally treated as separate single-patrol observations rather than linked cross-patrol subjects.
+
+### ADR-017: Persisted Telemetry Only for Drone Operations Health
+- **Context:** The Overview needs an at-a-glance operations panel, but local patrols may contain simulated telemetry, ingested logs, partial samples, or no telemetry; the application has no live drone heartbeat or connection service.
+- **Decision:** Build the panel from the latest persisted sample for the most recent patrol in the dashboard summary. Surface provenance and patrol-relative sample time; show battery, coordinates, altitude, speed and heading only when present. Display synchronization quality from the latest persisted frame and represent absent or stale evidence explicitly. Do not infer connection, flight mode, GPS lock, heartbeat or live drone state.
+- **Consequences:**
+  - *Pros:* Operators can inspect supported values without confusing simulation or historical records for live hardware state; missing/stale evidence is visible rather than silently filled.
+  - *Cons:* The summary covers only the most recent patrols returned by the endpoint and does not provide real-time telemetry.
+
+### ADR-018: Separate Operator Alert Lifecycle from Generated Alert and Event Review State
+- **Context:** Operators need to acknowledge and investigate generated alerts without changing the deterministic alert-generation result or the separate human review disposition on an event.
+- **Decision:** Store operator status and transition history in additive SQLite tables (`alert_incident_workflows`, `alert_incident_history`). Before the first transition, expose `ACTIVE` based on alert creation time; materialize the workflow row on first transition. Enforce the ordered `ACTIVE` -> `ACKNOWLEDGED` -> `INVESTIGATING` -> `RESOLVED` workflow, retain transition timestamps, and accept an optional investigation note. Keep `Alert.status`, severity, rule trace, cooldown/deduplication behavior, and `Event.review_status` independent.
+- **Consequences:**
+  - *Pros:* Lifecycle persistence and audit history are added without altering alert evidence, generation rules, or event-review semantics; existing SQLite data is preserved.
+  - *Cons:* The current workflow supports one-way sequential transitions and does not provide reopen or rollback operations.
+
+### ADR-019: Patrol Evidence and Tracking Views Must Reflect Persisted Data
+- **Context:** A patrol timeline is useful only when its timestamps, observations, images and tracking summaries can be traced to stored frame and tracker records. Missing telemetry/confidence and tracker gaps do not establish that an object is absent, lost, or reacquired.
+- **Decision:** Populate Patrol Explorer from existing frame, observation, telemetry, event/alert-reference and track records. Render an image only when an image artifact exists; omit or mark unavailable missing observation fields. Present tracker IDs as run-scoped tracking labels, never as verified physical identity, and do not infer lost/reacquired state from gap counts.
+- **Consequences:**
+  - *Pros:* Frame selection remains evidence-backed, empty/missing evidence is transparent, and tracking continuity is not overstated.
+  - *Cons:* The page cannot offer live streaming, fabricated video/bounding boxes, or claims not explicitly represented by persisted records.
 
 ---
 

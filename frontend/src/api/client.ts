@@ -1,5 +1,7 @@
 import type {
   Alert,
+  AlertIncidentStatus,
+  AlertIncidentWorkflow,
   AnalystResponse,
   ConversationTurn,
   DashboardSummary,
@@ -68,6 +70,7 @@ export const apiClient = {
       start_ts_sec?: number;
       end_ts_sec?: number;
       q?: string;
+      limit?: number;
     }
   ) => {
     const params = new URLSearchParams();
@@ -77,6 +80,7 @@ export const apiClient = {
     if (filters?.end_ts_sec !== undefined)
       params.set("end_ts_sec", String(filters.end_ts_sec));
     if (filters?.q) params.set("q", filters.q);
+    if (filters?.limit !== undefined) params.set("limit", String(filters.limit));
     const qs = params.toString();
     return requestJson<UnifiedObservation[]>(
       `/api/patrols/${encodeURIComponent(runId)}/observations${qs ? `?${qs}` : ""}`
@@ -86,6 +90,21 @@ export const apiClient = {
     requestJson<SecurityEvent[]>(`/api/patrols/${encodeURIComponent(runId)}/events`),
   getPatrolAlerts: (runId: string) =>
     requestJson<Alert[]>(`/api/patrols/${encodeURIComponent(runId)}/alerts`),
+  getAlertIncidentWorkflow: (alertId: string) =>
+    requestJson<AlertIncidentWorkflow>(
+      `/api/alerts/${encodeURIComponent(alertId)}/workflow`
+    ),
+  transitionAlertIncident: (
+    alertId: string,
+    body: { new_status: AlertIncidentStatus; investigation_note?: string }
+  ) =>
+    requestJson<AlertIncidentWorkflow>(
+      `/api/alerts/${encodeURIComponent(alertId)}/workflow`,
+      {
+        method: "POST",
+        body: JSON.stringify(body),
+      }
+    ),
   getEventDetail: (eventId: string) =>
     requestJson<EventDetailResponse>(`/api/events/${encodeURIComponent(eventId)}`),
   getEventDna: (eventId: string) =>

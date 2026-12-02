@@ -5,13 +5,21 @@ from __future__ import annotations
 import json
 import re
 import sqlite3
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Optional, Union
 
-from backend.app.memory.db import RecordNotFoundError, db_session, init_db
+from backend.app.memory.db import (
+    InvalidAlertTransitionError,
+    RecordNotFoundError,
+    db_session,
+    init_db,
+)
 from backend.app.schemas import (
     Alert,
+    AlertIncidentHistoryEntry,
+    AlertIncidentStatus,
+    AlertIncidentWorkflow,
     AlertHistoryItem,
     AlertSeverity,
     AlertStatus,
@@ -24,6 +32,7 @@ from backend.app.schemas import (
     NormalizedBBox,
     ObjectTrack,
     ObservationSourceType,
+    PatrolTrackSummary,
     PatrolRun,
     ReviewStatus,
     RunStatus,
@@ -678,6 +687,90 @@ class EventMemoryRepository:
             ).fetchall()
             return [_row_to_track(row) for row in rows]
 
+    def list_patrol_track_summaries(self, run_id: str) -> list[PatrolTrackSummary]:
+        with db_session(self.db_path) as conn:
+            rows = conn.execute(
+                """
+                WITH track_frames AS (
+                    SELECT
+                        d.tracker_id,
+                        COUNT(DISTINCT d.frame_id) AS appearance_count,
+                        MIN(f.frame_index) AS first_frame_index,
+                        MAX(f.frame_index) AS last_frame_index
+                    FROM detections d
+                    JOIN frames f ON f.frame_id = d.frame_id
+                    WHERE d.run_id = ? AND d.tracker_id IS NOT NULL
+                    GROUP BY d.tracker_id
+                )
+                SELECT
+                    t.run_id,
+                    t.tracker_id,
+                    t.identity_scope,
+                    t.class_name,
+                    t.first_ts_sec,
+                    t.last_ts_sec,
+                    first_frame.frame_id AS first_frame_id,
+                    last_frame.frame_id AS last_frame_id,
+                    COALESCE(track_frames.appearance_count, t.frame_count) AS appearance_count,
+                    t.gap_count,
+                    t.continuity_score
+                FROM tracks t
+                LEFT JOIN track_frames ON track_frames.tracker_id = t.tracker_id
+                LEFT JOIN frames first_frame
+                    ON first_frame.run_id = t.run_id
+                    AND first_frame.frame_index = track_frames.first_frame_index
+                LEFT JOIN frames last_frame
+                    ON last_frame.run_id = t.run_id
+                    AND last_frame.frame_index = track_frames.last_frame_index
+                WHERE t.run_id = ?
+                ORDER BY t.first_ts_sec ASC, t.tracker_id ASC
+                """,
+                (run_id, run_id),
+            ).fetchall()
+            return [
+                PatrolTrackSummary(
+                    run_id=row["run_id"],
+                    tracker_id=row["tracker_id"],
+                    identity_scope=row["identity_scope"],
+                    class_name=row["class_name"],
+                    first_ts_sec=row["first_ts_sec"],
+                    last_ts_sec=row["last_ts_sec"],
+                    first_frame_id=row["first_frame_id"],
+                    last_frame_id=row["last_frame_id"],
+                    appearance_count=row["appearance_count"],
+                    gap_count=row["gap_count"],
+                    continuity_score=row["continuity_score"],
+                )
+                for row in rows
+            ]
+
+    def get_patrol_frame_references(
+        self, run_id: str
+    ) -> dict[str, tuple[list[str], list[str]]]:
+        """Return frame-linked event and alert IDs in one patrol-scoped query."""
+        references: dict[str, tuple[list[str], list[str]]] = {}
+        with db_session(self.db_path) as conn:
+            rows = conn.execute(
+                """
+                SELECT f.frame_id, e.event_id, a.alert_id
+                FROM frames f
+                LEFT JOIN event_frames ef ON ef.frame_id = f.frame_id
+                LEFT JOIN events e ON e.event_id = ef.event_id AND e.run_id = f.run_id
+                LEFT JOIN alerts a ON a.event_id = e.event_id AND a.run_id = e.run_id
+                WHERE f.run_id = ?
+                ORDER BY f.frame_index ASC, e.event_id ASC, a.alert_id ASC
+                """,
+                (run_id,),
+            ).fetchall()
+            for row in rows:
+                frame_id = str(row["frame_id"])
+                event_ids, alert_ids = references.setdefault(frame_id, ([], []))
+                if row["event_id"] is not None and row["event_id"] not in event_ids:
+                    event_ids.append(str(row["event_id"]))
+                if row["alert_id"] is not None and row["alert_id"] not in alert_ids:
+                    alert_ids.append(str(row["alert_id"]))
+        return references
+
     # --- Security Events & Event DNA ---
 
     def create_event(self, event: SecurityEvent) -> SecurityEvent:
@@ -1019,6 +1112,194 @@ class EventMemoryRepository:
                 params,
             ).fetchall()
             return [_row_to_alert(row) for row in rows]
+
+    def list_alert_incident_workflows(
+        self, alert_ids: list[str]
+    ) -> dict[str, AlertIncidentWorkflow]:
+        unique_ids = list(dict.fromkeys(alert_ids))
+        if not unique_ids:
+            return {}
+
+        placeholders = ", ".join("?" for _ in unique_ids)
+        with db_session(self.db_path) as conn:
+            rows = conn.execute(
+                f"""
+                SELECT a.alert_id, a.created_at, w.status, w.acknowledged_at,
+                       w.investigating_at, w.resolved_at, w.investigation_note,
+                       w.updated_at
+                FROM alerts a
+                LEFT JOIN alert_incident_workflows w ON w.alert_id = a.alert_id
+                WHERE a.alert_id IN ({placeholders})
+                """,
+                unique_ids,
+            ).fetchall()
+            history_rows = conn.execute(
+                f"""
+                SELECT alert_id, previous_status, new_status, note, changed_at
+                FROM alert_incident_history
+                WHERE alert_id IN ({placeholders})
+                ORDER BY history_id ASC
+                """,
+                unique_ids,
+            ).fetchall()
+
+        history_by_alert: dict[str, list[AlertIncidentHistoryEntry]] = {}
+        for history_row in history_rows:
+            history_by_alert.setdefault(history_row["alert_id"], []).append(
+                AlertIncidentHistoryEntry(
+                    previous_status=history_row["previous_status"],
+                    new_status=history_row["new_status"],
+                    note=history_row["note"],
+                    changed_at=datetime.fromisoformat(history_row["changed_at"]),
+                )
+            )
+
+        workflows: dict[str, AlertIncidentWorkflow] = {}
+        for row in rows:
+            active_at = datetime.fromisoformat(row["created_at"])
+            workflows[row["alert_id"]] = AlertIncidentWorkflow(
+                alert_id=row["alert_id"],
+                status=row["status"] or "ACTIVE",
+                active_at=active_at,
+                acknowledged_at=(
+                    datetime.fromisoformat(row["acknowledged_at"])
+                    if row["acknowledged_at"]
+                    else None
+                ),
+                investigating_at=(
+                    datetime.fromisoformat(row["investigating_at"])
+                    if row["investigating_at"]
+                    else None
+                ),
+                resolved_at=(
+                    datetime.fromisoformat(row["resolved_at"])
+                    if row["resolved_at"]
+                    else None
+                ),
+                investigation_note=row["investigation_note"] or "",
+                updated_at=(
+                    datetime.fromisoformat(row["updated_at"])
+                    if row["updated_at"]
+                    else active_at
+                ),
+                history=history_by_alert.get(row["alert_id"], []),
+            )
+        return workflows
+
+    def get_alert_incident_workflow(
+        self, alert_id: str
+    ) -> Optional[AlertIncidentWorkflow]:
+        return self.list_alert_incident_workflows([alert_id]).get(alert_id)
+
+    def transition_alert_incident_workflow(
+        self,
+        alert_id: str,
+        new_status: AlertIncidentStatus,
+        *,
+        investigation_note: str = "",
+    ) -> AlertIncidentWorkflow:
+        transitions: dict[str, AlertIncidentStatus] = {
+            "ACTIVE": "ACKNOWLEDGED",
+            "ACKNOWLEDGED": "INVESTIGATING",
+            "INVESTIGATING": "RESOLVED",
+        }
+        with db_session(self.db_path) as conn:
+            conn.execute("BEGIN IMMEDIATE")
+            alert_row = conn.execute(
+                "SELECT created_at FROM alerts WHERE alert_id = ?", (alert_id,)
+            ).fetchone()
+            if alert_row is None:
+                conn.rollback()
+                raise RecordNotFoundError(f"Alert '{alert_id}' not found")
+
+            workflow_row = conn.execute(
+                "SELECT * FROM alert_incident_workflows WHERE alert_id = ?",
+                (alert_id,),
+            ).fetchone()
+            previous_status = workflow_row["status"] if workflow_row is not None else "ACTIVE"
+            if transitions.get(previous_status) != new_status:
+                conn.rollback()
+                raise InvalidAlertTransitionError(
+                    f"Cannot transition operator alert status from {previous_status} to {new_status}."
+                )
+
+            changed_at = datetime.now(timezone.utc).isoformat()
+            timestamps = {
+                "acknowledged_at": (
+                    workflow_row["acknowledged_at"] if workflow_row is not None else None
+                ),
+                "investigating_at": (
+                    workflow_row["investigating_at"] if workflow_row is not None else None
+                ),
+                "resolved_at": workflow_row["resolved_at"] if workflow_row is not None else None,
+            }
+            timestamp_field = {
+                "ACKNOWLEDGED": "acknowledged_at",
+                "INVESTIGATING": "investigating_at",
+                "RESOLVED": "resolved_at",
+            }[new_status]
+            timestamps[timestamp_field] = changed_at
+            note = (
+                investigation_note
+                if new_status == "INVESTIGATING"
+                else (workflow_row["investigation_note"] if workflow_row is not None else "")
+            )
+
+            if workflow_row is None:
+                conn.execute(
+                    """
+                    INSERT INTO alert_incident_workflows (
+                        alert_id, status, acknowledged_at, investigating_at,
+                        resolved_at, investigation_note, updated_at
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    (
+                        alert_id,
+                        new_status,
+                        timestamps["acknowledged_at"],
+                        timestamps["investigating_at"],
+                        timestamps["resolved_at"],
+                        note,
+                        changed_at,
+                    ),
+                )
+            else:
+                conn.execute(
+                    """
+                    UPDATE alert_incident_workflows
+                    SET status = ?, acknowledged_at = ?, investigating_at = ?,
+                        resolved_at = ?, investigation_note = ?, updated_at = ?
+                    WHERE alert_id = ?
+                    """,
+                    (
+                        new_status,
+                        timestamps["acknowledged_at"],
+                        timestamps["investigating_at"],
+                        timestamps["resolved_at"],
+                        note,
+                        changed_at,
+                        alert_id,
+                    ),
+                )
+            conn.execute(
+                """
+                INSERT INTO alert_incident_history (
+                    alert_id, previous_status, new_status, note, changed_at
+                ) VALUES (?, ?, ?, ?, ?)
+                """,
+                (
+                    alert_id,
+                    previous_status,
+                    new_status,
+                    investigation_note if new_status == "INVESTIGATING" else "",
+                    changed_at,
+                ),
+            )
+
+        workflow = self.get_alert_incident_workflow(alert_id)
+        if workflow is None:
+            raise RecordNotFoundError(f"Alert '{alert_id}' not found")
+        return workflow
 
     def increment_alert_suppression(
         self,

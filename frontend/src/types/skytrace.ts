@@ -10,6 +10,11 @@ export type ReviewStatus =
   | "needs_context";
 export type AlertSeverity = "low" | "medium" | "high" | "critical";
 export type AlertStatus = "active" | "suppressed" | "acknowledged" | "resolved";
+export type AlertIncidentStatus =
+  | "ACTIVE"
+  | "ACKNOWLEDGED"
+  | "INVESTIGATING"
+  | "RESOLVED";
 export type AnalystMode = "gemini_llm" | "deterministic_fallback";
 
 export interface HealthResponse {
@@ -73,6 +78,25 @@ export interface Alert {
   created_at: string;
 }
 
+export interface AlertIncidentHistoryEntry {
+  previous_status: AlertIncidentStatus;
+  new_status: AlertIncidentStatus;
+  note: string;
+  changed_at: string;
+}
+
+export interface AlertIncidentWorkflow {
+  alert_id: string;
+  status: AlertIncidentStatus;
+  active_at: string;
+  acknowledged_at: string | null;
+  investigating_at: string | null;
+  resolved_at: string | null;
+  investigation_note: string;
+  updated_at: string;
+  history: AlertIncidentHistoryEntry[];
+}
+
 export interface RecommendedAction {
   action: string;
   rationale: string;
@@ -110,6 +134,7 @@ export interface DashboardSummary {
   recent_patrols: PatrolRun[];
   available_scenarios: ScenarioInfo[];
   patrol_latest_telemetry?: Record<string, TelemetrySample>;
+  patrol_latest_telemetry_quality?: Record<string, TelemetryQuality>;
   alert_incident_times?: Record<string, AlertIncidentTime>;
   patrol_summaries_brief?: Record<string, PatrolSummaryBrief>;
 }
@@ -135,6 +160,22 @@ export interface PatrolFrameItem {
   object_labels: string[];
   frame_image_url: string | null;
   telemetry?: TelemetrySample | null;
+  event_ids: string[];
+  alert_ids: string[];
+}
+
+export interface PatrolTrackSummary {
+  run_id: string;
+  tracker_id: number;
+  identity_scope: "intra_clip_tracker";
+  class_name: string;
+  first_ts_sec: number;
+  last_ts_sec: number;
+  first_frame_id: string | null;
+  last_frame_id: string | null;
+  appearance_count: number;
+  gap_count: number;
+  continuity_score: number;
 }
 
 export interface PatrolDetailResponse {
@@ -146,6 +187,7 @@ export interface PatrolDetailResponse {
   suppressed_alerts_count: number;
   severity_breakdown: Record<string, number>;
   one_sentence_summary: string;
+  tracks: PatrolTrackSummary[];
 }
 
 export interface NormalizedBBox {
@@ -330,6 +372,7 @@ export interface EventDetailResponse {
   event: SecurityEvent;
   observations: UnifiedObservation[];
   alerts: Alert[];
+  alert_incident_workflows: Record<string, AlertIncidentWorkflow>;
   entities: EntityProfile[];
   recommended_actions?: RecommendedAction[];
 }

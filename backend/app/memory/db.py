@@ -20,6 +20,10 @@ class RecordNotFoundError(EventMemoryError):
     """Raised when a requested record does not exist."""
 
 
+class InvalidAlertTransitionError(EventMemoryError):
+    """Raised when an operator alert status transition is not allowed."""
+
+
 class DatabaseOperationError(EventMemoryError):
     """Raised for unexpected SQLite operational failures."""
 
@@ -169,6 +173,35 @@ SCHEMA_STATEMENTS: tuple[str, ...] = (
     )
     """,
     """
+    CREATE TABLE IF NOT EXISTS alert_incident_workflows (
+        alert_id TEXT PRIMARY KEY,
+        status TEXT NOT NULL CHECK (
+            status IN ('ACTIVE', 'ACKNOWLEDGED', 'INVESTIGATING', 'RESOLVED')
+        ),
+        acknowledged_at TEXT,
+        investigating_at TEXT,
+        resolved_at TEXT,
+        investigation_note TEXT NOT NULL DEFAULT '',
+        updated_at TEXT NOT NULL,
+        FOREIGN KEY (alert_id) REFERENCES alerts(alert_id) ON DELETE CASCADE
+    )
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS alert_incident_history (
+        history_id INTEGER PRIMARY KEY AUTOINCREMENT,
+        alert_id TEXT NOT NULL,
+        previous_status TEXT NOT NULL CHECK (
+            previous_status IN ('ACTIVE', 'ACKNOWLEDGED', 'INVESTIGATING')
+        ),
+        new_status TEXT NOT NULL CHECK (
+            new_status IN ('ACKNOWLEDGED', 'INVESTIGATING', 'RESOLVED')
+        ),
+        note TEXT NOT NULL DEFAULT '',
+        changed_at TEXT NOT NULL,
+        FOREIGN KEY (alert_id) REFERENCES alerts(alert_id) ON DELETE CASCADE
+    )
+    """,
+    """
     CREATE TABLE IF NOT EXISTS event_reviews (
         review_id TEXT PRIMARY KEY,
         event_id TEXT NOT NULL,
@@ -188,6 +221,7 @@ SCHEMA_STATEMENTS: tuple[str, ...] = (
     "CREATE INDEX IF NOT EXISTS idx_alerts_event ON alerts(event_id)",
     "CREATE INDEX IF NOT EXISTS idx_alerts_run_rule ON alerts(run_id, rule_id, created_at)",
     "CREATE INDEX IF NOT EXISTS idx_reviews_event ON event_reviews(event_id, created_at)",
+    "CREATE INDEX IF NOT EXISTS idx_alert_incident_history_alert ON alert_incident_history(alert_id, history_id)",
     """
     CREATE VIRTUAL TABLE IF NOT EXISTS events_fts USING fts5(
         event_id UNINDEXED,

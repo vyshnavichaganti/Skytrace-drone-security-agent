@@ -16,7 +16,8 @@ All tests run offline inside isolated temporary SQLite databases (`tmp_path`) wi
 | [test_milestone5_unified_perception.py](file:///c:/Users/vyshn/SKYTRACE/tests/test_milestone5_unified_perception.py) | Text parser extraction, text provenance invariants (`bbox=None`, `confidence=None`), visual-to-unified adapter, `EntityTracker` unverified matching & patrol isolation, 10 scenario ingestion | None |
 | [test_milestone6_event_engine.py](file:///c:/Users/vyshn/SKYTRACE/tests/test_milestone6_event_engine.py) | Polygon & text `ZoneManager`, midnight-crossing after-hours logic, missing telemetry/timestamp guards, restricted-zone/loitering/repeat-entry rules, cooldown deduplication, low-confidence visual suppression | None |
 | [test_milestone7_analyst_agent.py](file:///c:/Users/vyshn/SKYTRACE/tests/test_milestone7_analyst_agent.py) | 6 read-only toolkit functions & filter validation, `HierarchicalSummarizer`, deterministic fallback, multi-turn follow-up resolution, hallucinated citation rejection, offline `--demo` CLI | None (mocked LLM + fallback) |
-| [test_milestone8_api.py](file:///c:/Users/vyshn/SKYTRACE/tests/test_milestone8_api.py) | FastAPI `TestClient`: `/health`, `/api/dashboard/summary`, scenario execution & 409 conflict checks, patrol/frame/observation/event/DNA/entity endpoints, HITL review submission, path-traversal 400 checks, read-only analyst routes | None |
+| [test_milestone8_api.py](file:///c:/Users/vyshn/SKYTRACE/tests/test_milestone8_api.py) | FastAPI `TestClient`: `/health`, dashboard telemetry, scenario execution, ordered patrol frames, frame-linked event/alert references, missing observation confidence, persisted track spans/counts/gaps, missing telemetry, empty patrol frames, event/DNA/entity endpoints, HITL review, operator alert lifecycle, path-traversal, read-only analyst routes | None |
+| [test_canonical_yaml_scenarios.py](file:///c:/Users/vyshn/SKYTRACE/tests/test_canonical_yaml_scenarios.py) | Canonical night-loitering, repeat-entry and normal-day scenario behavior | None |
 | [test_milestone81_qa.py](file:///c:/Users/vyshn/SKYTRACE/tests/test_milestone81_qa.py) | QA regression: repeated normal-patrol reruns (`0` alerts), consecutive slow-FPS continuous presence (`visit_count=1`), intra-run departure+return & cross-patrol repeat entry, `zone_loading_bay` exclusion, `"hi"`/off-topic greeting guards, dashboard/patrol/event alert count agreement | None |
 | [test_milestone9_evaluation.py](file:///c:/Users/vyshn/SKYTRACE/tests/test_milestone9_evaluation.py) | Precision/Recall/F1 undefined denominator handling, ground-truth dataset & isolation, duplicate emission penalties, analyst citation evaluation, 16-case robustness checks, benchmark output schema | None |
 | [test_final_alignment.py](file:///c:/Users/vyshn/SKYTRACE/tests/test_final_alignment.py) | Clean demo seed script idempotency & primary DB protection, bidirectional `F150`/`F-150` & malformed FTS5 retrieval, independent extraction & scenario evaluation, `RecommendedAction` human-authorization & abstention checks, raw vs hierarchical context compression | None |
@@ -63,3 +64,14 @@ python -m benchmarks.evaluate_retrieval
 # Frontend TypeScript check & production build
 npm --prefix frontend run build
 ```
+
+## 5. Latest Verified Workspace Run
+
+The following results were obtained during the final documentation synchronization:
+
+| Command | Result |
+|---|---|
+| `python -m pytest -q` | **92 passed**, 1 warning, in 127.17 seconds. The warning is a LangChain pending-deprecation notice: a future version changes the default for `allowed_objects`. |
+| `npm --prefix frontend run build` | **Passed**; `tsc -b` and Vite production build completed successfully. |
+
+The full pytest run includes the canonical scenario tests and the focused API tests for dashboard telemetry, alert lifecycle persistence/transitions, and Patrol Explorer evidence. No browser-based manual interaction check was run; the frontend result establishes a production build, not end-to-end UI behavior.

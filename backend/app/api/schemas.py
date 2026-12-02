@@ -10,13 +10,17 @@ from pydantic import BaseModel, Field
 from backend.app.agents.state import AnalystResponse, ConversationTurn, RecommendedAction
 from backend.app.schemas import (
     Alert,
+    AlertIncidentStatus,
+    AlertIncidentWorkflow,
     EntityAppearance,
     EntityProfile,
     EventDNA,
     Frame,
     PatrolRun,
+    PatrolTrackSummary,
     ReviewStatus,
     SecurityEvent,
+    TelemetryQuality,
     TelemetrySample,
     UnifiedObservation,
 )
@@ -53,6 +57,7 @@ class DashboardSummaryResponse(BaseModel):
     recent_patrols: list[PatrolRun]
     available_scenarios: list[ScenarioInfo]
     patrol_latest_telemetry: dict[str, TelemetrySample] = Field(default_factory=dict)
+    patrol_latest_telemetry_quality: dict[str, TelemetryQuality] = Field(default_factory=dict)
     alert_incident_times: dict[str, dict[str, Any]] = Field(default_factory=dict)
     patrol_summaries_brief: dict[str, dict[str, Any]] = Field(default_factory=dict)
 
@@ -65,6 +70,8 @@ class PatrolFrameItem(BaseModel):
     object_labels: list[str] = Field(default_factory=list)
     frame_image_url: Optional[str] = None
     telemetry: Optional[TelemetrySample] = None
+    event_ids: list[str] = Field(default_factory=list)
+    alert_ids: list[str] = Field(default_factory=list)
 
 
 class PatrolDetailResponse(BaseModel):
@@ -78,12 +85,14 @@ class PatrolDetailResponse(BaseModel):
         default_factory=lambda: {"critical": 0, "high": 0, "medium": 0, "low": 0}
     )
     one_sentence_summary: str
+    tracks: list[PatrolTrackSummary] = Field(default_factory=list)
 
 
 class EventDetailResponse(BaseModel):
     event: SecurityEvent
     observations: list[UnifiedObservation]
     alerts: list[Alert]
+    alert_incident_workflows: dict[str, AlertIncidentWorkflow] = Field(default_factory=dict)
     entities: list[EntityProfile] = Field(default_factory=list)
     recommended_actions: list[RecommendedAction] = Field(default_factory=list)
 
@@ -92,6 +101,11 @@ class EventReviewRequest(BaseModel):
     new_status: ReviewStatus
     reviewer: str = Field(min_length=1, max_length=120)
     notes: str = Field(default="", max_length=2000)
+
+
+class AlertIncidentTransitionRequest(BaseModel):
+    new_status: AlertIncidentStatus
+    investigation_note: str = Field(default="", max_length=2000)
 
 
 class EntityHistoryResponse(BaseModel):

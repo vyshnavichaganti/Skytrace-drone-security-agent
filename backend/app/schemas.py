@@ -21,6 +21,7 @@ EvidenceQuality = Literal["high", "medium", "low", "degraded"]
 ReviewStatus = Literal["unreviewed", "confirmed", "false_positive", "escalated", "needs_context"]
 AlertSeverity = Literal["low", "medium", "high", "critical"]
 AlertStatus = Literal["active", "suppressed", "acknowledged", "resolved"]
+AlertIncidentStatus = Literal["ACTIVE", "ACKNOWLEDGED", "INVESTIGATING", "RESOLVED"]
 RunStatus = Literal["pending", "running", "completed", "failed"]
 RestrictionLevel = Literal["public", "monitored", "restricted"]
 VLMStatus = Literal["ok", "fallback", "timeout", "error", "skipped"]
@@ -131,6 +132,22 @@ class ObjectTrack(SkytraceBaseModel):
         return self
 
 
+class PatrolTrackSummary(SkytraceBaseModel):
+    """Persisted run-scoped tracker evidence; tracker IDs are not physical identities."""
+
+    run_id: str = Field(min_length=1)
+    tracker_id: int = Field(ge=0)
+    identity_scope: Literal["intra_clip_tracker"] = "intra_clip_tracker"
+    class_name: str = Field(min_length=1)
+    first_ts_sec: float = Field(ge=0.0)
+    last_ts_sec: float = Field(ge=0.0)
+    first_frame_id: Optional[str] = None
+    last_frame_id: Optional[str] = None
+    appearance_count: int = Field(ge=1)
+    gap_count: int = Field(default=0, ge=0)
+    continuity_score: float = Field(ge=0.0, le=1.0)
+
+
 class EventReview(SkytraceBaseModel):
     """Immutable human-in-the-loop review audit entry for a SecurityEvent."""
 
@@ -156,6 +173,29 @@ class Alert(SkytraceBaseModel):
     cooldown_until_ts: Optional[float] = Field(default=None, ge=0.0)
     rule_trace: dict[str, Any] = Field(default_factory=dict)
     created_at: datetime = Field(default_factory=utc_now)
+
+
+class AlertIncidentHistoryEntry(SkytraceBaseModel):
+    """Auditable operator transition for one generated alert."""
+
+    previous_status: AlertIncidentStatus
+    new_status: AlertIncidentStatus
+    note: str = ""
+    changed_at: datetime
+
+
+class AlertIncidentWorkflow(SkytraceBaseModel):
+    """Operator-managed alert lifecycle, separate from alert-generation status."""
+
+    alert_id: str = Field(min_length=1)
+    status: AlertIncidentStatus
+    active_at: datetime
+    acknowledged_at: Optional[datetime] = None
+    investigating_at: Optional[datetime] = None
+    resolved_at: Optional[datetime] = None
+    investigation_note: str = ""
+    updated_at: datetime
+    history: list[AlertIncidentHistoryEntry] = Field(default_factory=list)
 
 
 # --- Event DNA Sub-Models ---
