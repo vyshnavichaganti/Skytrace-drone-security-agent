@@ -1,0 +1,27 @@
+{
+  "scenario_id": "sim_08_incomplete_frame_info",
+  "title": "Missing or Incomplete Frame Information",
+  "category": "incomplete_frame_info",
+  "description": "Tests graceful handling of empty frame text, unattributed objects, and missing zone tags.",
+  "fps_simulated": 0.5,
+  "frames": [
+    {
+      "frame_index": 0,
+      "timestamp_sec": 0.0,
+      "zone_id": null,
+      "description": ""
+    },
+    {
+      "frame_index": 1,
+      "timestamp_sec": 2.0,
+      "zone_id": null,
+      "description": "Vehicle passing briefly across camera edge."
+    },
+    {
+      "frame_index": 2,
+      "timestamp_sec": 4.0,
+      "zone_id": "zone_entrance",
+      "description": "Frame obscured by glare near the entrance; unclear shape."
+    }
+  ]
+}

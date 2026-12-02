@@ -1,0 +1,27 @@
+{
+  "scenario_id": "sim_02_vehicle_enter_leave",
+  "title": "Vehicle Entering and Leaving Monitored Area",
+  "category": "vehicle_transit",
+  "description": "A silver sedan enters through the main entrance, passes the gate, and exits.",
+  "fps_simulated": 0.5,
+  "frames": [
+    {
+      "frame_index": 0,
+      "timestamp_sec": 0.0,
+      "zone_id": "zone_entrance",
+      "description": "Silver Toyota Camry approaching the main entrance during daytime."
+    },
+    {
+      "frame_index": 1,
+      "timestamp_sec": 2.0,
+      "zone_id": "zone_entrance",
+      "description": "Silver sedan entering past the main entrance gate."
+    },
+    {
+      "frame_index": 2,
+      "timestamp_sec": 4.0,
+      "zone_id": "zone_entrance",
+      "description": "Silver sedan leaving the main entrance toward the access road."
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+case_id,query_type,query_input,tp,fp,fn,precision,recall,f1,actual_hits,metadata_complete,no_error,passed,details
+ret_01_f150,alphanumeric_equivalence,query='F150',5,0,0,1.0,1.0,1.0,5,True,True,True,
+ret_02_f_150,alphanumeric_equivalence,query='F-150',5,0,0,1.0,1.0,1.0,5,True,True,True,f150_eq=True
+ret_03_ford_f150,multi_term_alphanumeric,query='Ford F150',5,0,0,1.0,1.0,1.0,5,True,True,True,
+ret_04_blue_ford_f150,attribute_filtered_fts,query='blue Ford F150',4,0,0,1.0,1.0,1.0,4,True,True,True,
+ret_05_all_truck_events,event_class_filter,query_events(primary_class='truck'),9,0,0,1.0,1.0,1.0,9,True,True,True,
+ret_05c_truck_fts_keyword,event_fts,query_events(query='truck'),10,0,0,1.0,1.0,1.0,10,True,True,True,includes_text_cooccurrence=['evt_ret_03_0002']
+ret_05b_cross_domain_trucks,cross_domain_object,object_label='truck',16,0,0,1.0,1.0,1.0,16,True,True,True,"source_types=['text', 'visual']"
+ret_06_time_window,time_window,"run_id='ret_09', 60<=ts<=200",3,0,0,1.0,1.0,1.0,3,True,True,True,
+ret_07_vehicle_in_zone,object_and_zone,"run_id='ret_03', object_label='truck', zone_id='zone_entrance'",4,0,0,1.0,1.0,1.0,4,True,True,True,
+ret_08_nonexistent_object,empty_result,query='unmatched_helicopter_999',0,0,0,,,,0,True,True,True,
+ret_09a_quoted_hyphen_f150,quoted_hyphen_phrase,"query='""Ford F-150""'",5,0,0,1.0,1.0,1.0,5,True,True,True,
+ret_09b_punctuation_hyphen,punctuation_hyphen,query='Ford F-150?! (garage)',1,0,0,1.0,1.0,1.0,1,True,True,True,
+ret_09c_quoted_phrase,quoted_phrase,"query='""dark hoodie""'",4,0,0,1.0,1.0,1.0,4,True,True,True,
+ret_10a_whitespace_query_browse,empty_query_browse,"query='   ', run_id='ret_04'",4,0,0,1.0,1.0,1.0,4,True,True,True,
+ret_10_0_malformed,malformed_fts5,"""""""",0,0,0,,,,0,True,True,True,Handled cleanly
+ret_10_1_malformed,malformed_fts5,AND OR NOT,0,0,0,,,,0,True,True,True,Handled cleanly
+ret_10_2_malformed,malformed_fts5,"near(a, b",0,0,0,,,,0,True,True,True,Handled cleanly
+ret_10_3_malformed,malformed_fts5,zone_id:*^(,0,0,0,,,,0,True,True,True,Handled cleanly
+ret_10_4_malformed,malformed_fts5,-- ; DROP TABLE observations;,0,0,0,,,,0,True,True,True,Handled cleanly
+ret_10_5_malformed,malformed_fts5,truck OR ((car,0,0,0,,,,0,True,True,True,Handled cleanly

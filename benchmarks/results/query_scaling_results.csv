@@ -1,0 +1,4 @@
+scale_frames,setup_mode,observations_indexed,events_indexed,db_file_size_mb,bulk_seed_time_sec,fts5_median_ms,fts5_p95_ms,structured_median_ms,structured_p95_ms,event_query_median_ms,event_query_p95_ms,analyst_retrieval_median_ms,analyst_retrieval_p95_ms
+1000,bulk_transaction_seeded_query_benchmark,1000,100,1.828,0.0656,4.752,8.477,5.955,9.089,16.024,30.964,100.128,171.519
+10000,bulk_transaction_seeded_query_benchmark,10000,1000,16.219,0.6436,16.104,26.141,4.99,7.045,16.525,19.589,109.278,172.008
+100000,bulk_transaction_seeded_query_benchmark,100000,10000,161.75,6.8893,122.853,154.069,5.98,9.898,34.916,64.513,214.01,336.313

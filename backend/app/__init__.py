@@ -1,0 +1,1 @@
+"""SKYTRACE application package."""

@@ -1,0 +1,21 @@
+{
+  "scenario_id": "sim_06_nighttime_activity",
+  "title": "Nighttime Perimeter Activity",
+  "category": "nighttime_activity",
+  "description": "Low-light drone patrol observing nighttime vehicle and pedestrian activity.",
+  "fps_simulated": 0.5,
+  "frames": [
+    {
+      "frame_index": 0,
+      "timestamp_sec": 0.0,
+      "zone_id": "zone_perimeter_north",
+      "description": "Nighttime patrol under floodlight; dark motorcycle circling near the north perimeter."
+    },
+    {
+      "frame_index": 1,
+      "timestamp_sec": 2.0,
+      "zone_id": "zone_perimeter_north",
+      "description": "In darkness near the fence line, a person wearing a black coat runs past the gate."
+    }
+  ]
+}

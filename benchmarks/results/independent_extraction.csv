@@ -1,0 +1,35 @@
+case_id,split,category,text,object_correct,color_correct,vehicle_type_correct,zone_correct,explicit_attr_correct,predicted_label,predicted_color,predicted_vehicle_type,predicted_zone_id
+ext_01_paraphrase_van,dev,paraphrase,A white box truck paused outside the cargo dock during morning shift.,True,True,True,True,,truck,white,box truck,zone_loading_bay
+ext_02_synonym_pedestrian,dev,synonym,Pedestrian wearing a red jacket strolling beside the front gate.,True,True,,True,True,person,red,,zone_entrance
+ext_03_synonym_lorry,dev,synonym,Heavy commercial lorry reversing near the loading dock.,True,,False,True,,truck,,,zone_loading_bay
+ext_04_paraphrase_sedan,dev,paraphrase,Silver Honda Civic coupe idling near the gatehouse.,True,True,True,True,True,car,silver,coupe,zone_entrance
+ext_05_synonym_uav,dev,synonym,Small black quadcopter hovering above the secure yard.,True,True,,True,True,drone,black,,zone_restricted_yard
+ext_06_synonym_hatchback,dev,paraphrase,Blue hatchback entering past the entry gate.,True,True,True,True,True,car,blue,hatchback,zone_entrance
+ext_07_missing_attrs_person,dev,missing_attr,Someone walked across the perimeter fence.,True,,,True,,person,,,zone_perimeter_north
+ext_08_missing_attrs_zone,dev,missing_attr,Vehicle observed moving briefly.,True,,,True,,car,,,
+ext_09_synonym_crimson_coat,dev,synonym,Individual wearing a crimson coat near the north perimeter.,True,False,,True,True,person,,,zone_perimeter_north
+ext_10_synonym_navy_suv,dev,synonym,Navy Ford Explorer SUV parked inside the server yard.,True,False,True,True,True,car,,suv,zone_restricted_yard
+ext_11_typo_vehicle,dev,typo,Silvr sedan parked near the main entrnce.,True,False,True,False,True,car,,sedan,
+ext_12_typo_truck,dev,typo,Blak Ford F-150 pikup approaching loading bay.,True,False,False,True,True,truck,,,zone_loading_bay
+ext_13_paraphrase_grey,dev,paraphrase,Dark grey motorcycle passing along the fence line.,True,False,,True,True,motorcycle,dark,,zone_perimeter_north
+ext_14_unknown_shape,dev,missing_attr,Unidentified silhouette drifting near the perimeter.,True,,,True,,unknown,,,zone_perimeter_north
+ext_15_conflicting_text,dev,conflicting,"Unclear daytime reflection, possibly dark jacket person or shadow near entrance.",True,,,True,False,person,dark,,zone_entrance
+ext_16_shuttle_bus,dev,synonym,White employee shuttle bus stopped at the main entrance.,True,True,,True,False,bus,white,,zone_entrance
+ext_17_cyclist,dev,synonym,Cyclist wearing a yellow vest riding past the north perimeter.,True,True,,True,True,bicycle,yellow,,zone_perimeter_north
+ext_18_sprinter,dev,paraphrase,Silver Mercedes Sprinter delivery van near the loading bay.,True,True,True,True,True,truck,silver,delivery van,zone_loading_bay
+ext_19_dark_hoodie,dev,paraphrase,Person wearing a black hoodie loitering by the restricted yard.,True,True,,True,True,person,black,,zone_restricted_yard
+ext_20_empty_desc,dev,missing_attr,,True,,,True,,unknown,,,
+ext_ho_01_navy_pickup,held_out,paraphrase,Navy pickup truck waiting near loading bay 1.,True,False,True,True,False,truck,,pickup truck,zone_loading_bay
+ext_ho_02_contractor_coat,held_out,synonym,Security contractor in a grey coat walking along north fence.,False,False,,False,False,unknown,,,
+ext_ho_03_toyota_tacoma,held_out,paraphrase,White Toyota Tacoma pickup entering main gate.,True,True,False,True,True,truck,white,pickup,zone_entrance
+ext_ho_04_burgundy_suv,held_out,synonym,Burgundy SUV parked inside parking garage.,True,False,True,True,True,car,,suv,zone_garage
+ext_ho_05_visitor_backpack,held_out,paraphrase,Lone visitor near the restricted yard wearing a dark hoodie.,True,False,,True,True,person,dark,,zone_restricted_yard
+ext_ho_06_charcoal_cargo_van,held_out,synonym,Charcoal cargo van reversing at loading dock.,True,False,False,True,False,truck,,van,zone_loading_bay
+ext_ho_07_orange_safety_vest,held_out,paraphrase,Worker wearing orange safety vest crossing main entrance.,True,True,,True,False,person,orange,,zone_entrance
+ext_ho_08_maroon_sedan,held_out,synonym,Maroon sedan leaving the garage lane.,True,False,True,True,True,car,,sedan,zone_garage
+ext_ho_09_fog_unknown,held_out,missing_attr,Unidentified shape moving near north perimeter in dense fog.,True,,,True,,unknown,,,zone_perimeter_north
+ext_ho_10_green_utility_cart,held_out,synonym,Green utility cart stopped beside south storage bay.,False,False,,True,False,unknown,,,zone_loading_bay
+ext_ho_11_white_panel_van,held_out,paraphrase,White panel van parked outside restricted yard gate.,True,True,False,True,True,truck,white,van,zone_restricted_yard
+ext_ho_12_motorbike,held_out,synonym,Motorbike approaching the entry gatehouse.,True,,,True,True,motorcycle,,,zone_entrance
+ext_ho_13_blue_f150_idling,held_out,paraphrase,Dark blue Ford F150 idling outside main gate.,True,False,False,True,False,truck,dark,,zone_entrance
+ext_ho_14_crouched_figure,held_out,missing_attr,Shadowy person crouched behind restricted yard shed.,True,,,True,,person,,,zone_restricted_yard

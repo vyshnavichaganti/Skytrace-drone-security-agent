@@ -1,0 +1,15 @@
+eval_id,split,category,expected_rules,predicted_rules,tp,fp,fn,alert_latency_ms
+ind_01_normal_daytime,dev,normal_daytime_activity,,,0,0,0,96.141
+ind_02_authorized_loading_vehicle,dev,authorized_vehicle,,,0,0,0,70.411
+ind_03_short_vehicle_stop,dev,short_vehicle_stop,,,0,0,0,108.796
+ind_04_two_similar_vehicles,dev,two_similar_vehicles,,,0,0,0,59.029
+ind_05_missing_telemetry,dev,missing_telemetry,,,0,0,0,106.184
+ind_06_unknown_objects,dev,unknown_objects,,,0,0,0,138.228
+ind_07_after_hours_activity,dev,after_hours_activity,RULE_AFTER_HOURS_ACTIVITY,RULE_AFTER_HOURS_ACTIVITY,1,0,0,69.924
+ind_08_genuine_repeat_visit,dev,genuine_repeat_visit,RULE_REPEAT_ENTRY,RULE_REPEAT_ENTRY,1,0,0,84.456
+ind_10_entrance_repeat_excluded,dev,entrance_repeat_excluded,,,0,0,0,60.82
+ind_09_restricted_entry,dev,restricted_zone_entry,RULE_RESTRICTED_ZONE_ENTRY,RULE_RESTRICTED_ZONE_ENTRY,1,0,0,125.562
+ind_ho_01_night_loitering,held_out,night_loitering,RULE_AFTER_HOURS_ACTIVITY;RULE_LOITERING,RULE_AFTER_HOURS_ACTIVITY;RULE_LOITERING,2,0,0,206.915
+ind_ho_02_authorized_courier,held_out,authorized_delivery,,,0,0,0,101.859
+ind_ho_03_missing_tel_night_unknown,held_out,missing_telemetry_unknown,,,0,0,0,57.412
+ind_ho_04_repeat_toyota_garage,held_out,genuine_repeat_visit,RULE_REPEAT_ENTRY,RULE_REPEAT_ENTRY,1,0,0,73.243

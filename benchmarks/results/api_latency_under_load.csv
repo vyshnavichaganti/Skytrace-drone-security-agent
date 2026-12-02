@@ -1,0 +1,10 @@
+scale_frames,method,endpoint,iterations,status_200_count,error_count,mean_ms,median_ms,p95_ms,min_ms,max_ms
+10000,GET,/health,15,15,0,26.795,26.33,33.97,22.854,33.97
+10000,GET,/api/dashboard/summary,15,15,0,110.835,110.18,144.446,92.983,144.446
+10000,GET,/api/patrols?limit=50,15,15,0,5.489,5.446,7.465,4.236,7.465
+10000,GET,/api/patrols/{run_id},15,15,0,58.165,52.093,138.539,49.485,138.539
+10000,GET,/api/patrols/{run_id}/frames,15,15,0,57.65,41.19,198.203,38.524,198.203
+10000,GET,/api/patrols/{run_id}/observations?q=hoodie&limit=50,15,15,0,11.509,11.027,20.264,8.996,20.264
+10000,GET,/api/patrols/{run_id}/events?limit=100,15,15,0,16.114,15.534,21.135,14.073,21.135
+10000,GET,/api/patrols/{run_id}/alerts?limit=100,15,15,0,9.115,9.131,10.609,7.173,10.609
+10000,POST,/api/analyst/ask,10,10,0,254.909,251.501,296.414,243.218,296.414

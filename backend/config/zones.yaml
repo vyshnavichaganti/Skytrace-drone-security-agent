@@ -1,0 +1,80 @@
+zones:
+  - zone_id: zone_restricted_yard
+    label: Restricted Server Yard
+    restriction_level: restricted
+    policy:
+      repeat_entry: true
+    coordinate_frame: image_normalized
+    polygon:
+      - [0.0, 0.0]
+      - [0.45, 0.0]
+      - [0.45, 0.65]
+      - [0.0, 0.65]
+    aliases:
+      - restricted area
+      - restricted zone
+      - server yard
+      - secure yard
+
+  - zone_id: zone_entrance
+    label: Main Entrance
+    restriction_level: monitored
+    policy:
+      repeat_entry: false
+    coordinate_frame: image_normalized
+    polygon:
+      - [0.45, 0.25]
+      - [1.0, 0.25]
+      - [1.0, 1.0]
+      - [0.45, 1.0]
+    aliases:
+      - main entrance
+      - entrance
+      - front gate
+      - gatehouse
+      - main gate
+      - main_gate
+
+  - zone_id: zone_perimeter_north
+    label: North Perimeter
+    restriction_level: monitored
+    policy:
+      repeat_entry: true
+    coordinate_frame: image_normalized
+    polygon:
+      - [0.0, 0.0]
+      - [1.0, 0.0]
+      - [1.0, 0.25]
+      - [0.0, 0.25]
+    aliases:
+      - north perimeter
+      - perimeter
+      - fence line
+
+  - zone_id: zone_loading_bay
+    label: Loading Bay
+    restriction_level: public
+    policy:
+      repeat_entry: false
+    coordinate_frame: image_normalized
+    polygon:
+      - [0.0, 0.65]
+      - [0.45, 0.65]
+      - [0.45, 1.0]
+      - [0.0, 1.0]
+    aliases:
+      - loading bay
+      - loading dock
+      - cargo dock
+
+  - zone_id: zone_garage
+    label: Garage
+    restriction_level: monitored
+    policy:
+      repeat_entry: true
+    coordinate_frame: image_normalized
+    polygon: []
+    aliases:
+      - garage
+      - parking garage
+      - garage bay

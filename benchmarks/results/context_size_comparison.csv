@@ -1,0 +1,5 @@
+frames_count,observations_count,events_count,raw_observations_chars,raw_observations_est_tokens,hierarchical_summary_chars,hierarchical_summary_est_tokens,compression_ratio_x,size_reduction_pct,bounded_analyst_prompt_chars,bounded_analyst_prompt_est_tokens,bounded_compression_ratio_x
+50,50,5,33279,8320,11911,2978,2.79,64.21,19164,4791,1.74
+250,250,25,166987,41747,55840,13960,2.99,66.56,45773,11444,3.65
+1000,1000,100,668689,167173,220337,55085,3.03,67.05,65834,16459,10.16
+10000,10000,1000,6697329,1674333,1869828,467457,3.58,72.08,102365,25592,65.43

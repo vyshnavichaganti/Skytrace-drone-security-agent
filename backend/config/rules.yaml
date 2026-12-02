@@ -1,0 +1,76 @@
+version: "1.0"
+
+rules:
+  RULE_RESTRICTED_ZONE_ENTRY:
+    enabled: true
+    severity: high
+    cooldown_sec: 120.0
+    restricted_levels:
+      - restricted
+    target_classes:
+      - person
+      - car
+      - truck
+      - motorcycle
+      - bus
+      - drone
+    min_observations: 1
+    require_high_confidence_for_visual: true
+
+  RULE_LOITERING:
+    enabled: true
+    severity: medium
+    cooldown_sec: 180.0
+    loiter_threshold_sec: 180.0
+    monitored_levels:
+      - monitored
+      - restricted
+    target_classes:
+      - person
+      - car
+      - truck
+      - motorcycle
+    min_observations: 2
+    max_visual_displacement_norm: 0.20
+    night_loiter_policy:
+      enabled: true
+      severity: high
+      threshold_sec: 300.0
+      zone_ids:
+        - zone_entrance
+      target_classes:
+        - person
+      window_start: "00:00"
+      window_end: "06:00"
+      consolidate_after_hours_alert: true
+
+  RULE_AFTER_HOURS_ACTIVITY:
+    enabled: true
+    severity: high
+    cooldown_sec: 120.0
+    after_hours_start: "22:00"
+    after_hours_end: "06:00"
+    target_classes:
+      - person
+      - car
+      - truck
+      - motorcycle
+      - bus
+      - drone
+    allow_explicit_night_lighting: true
+    require_confirmed_time_evidence: true
+
+  RULE_REPEAT_ENTRY:
+    enabled: true
+    severity: medium
+    cooldown_sec: 300.0
+    min_distinct_visits: 2
+    monitored_levels:
+      - monitored
+      - restricted
+    target_classes:
+      - car
+      - truck
+      - motorcycle
+      - bus
+    min_identity_confidence: 0.70

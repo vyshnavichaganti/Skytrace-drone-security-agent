@@ -1,0 +1,4 @@
+scale_frames,observations_indexed,events_indexed,db_file_size_mb,bulk_seed_time_sec,fts5_median_ms,fts5_p95_ms,structured_median_ms,structured_p95_ms,event_query_median_ms,event_query_p95_ms,analyst_retrieval_median_ms,analyst_retrieval_p95_ms
+1000,1000,100,1.828,0.0557,3.866,4.86,3.917,6.098,11.579,14.642,76.403,96.543
+10000,10000,1000,16.219,0.495,13.201,15.482,4.092,5.511,13.654,16.884,83.445,93.719
+100000,100000,10000,161.75,4.9398,107.278,154.388,4.569,7.969,32.765,44.122,169.172,250.136

@@ -1,0 +1,44 @@
+{
+  "scenario_id": "sim_09_vehicle_loitering_entrance",
+  "title": "Vehicle Loitering Near Main Entrance (Extended Dwell)",
+  "category": "vehicle_loitering",
+  "description": "A blue truck remains stationary near the main entrance past the 180s loitering threshold while continuous observations test alert deduplication.",
+  "fps_simulated": 0.05,
+  "frames": [
+    {
+      "frame_index": 0,
+      "timestamp_sec": 0.0,
+      "wall_ts_utc": "2026-12-01T10:00:00Z",
+      "zone_id": "zone_entrance",
+      "description": "Daytime: Blue truck parked near the main entrance."
+    },
+    {
+      "frame_index": 1,
+      "timestamp_sec": 65.0,
+      "wall_ts_utc": "2026-12-01T10:01:05Z",
+      "zone_id": "zone_entrance",
+      "description": "Daytime: Blue truck remains stationary near the main entrance."
+    },
+    {
+      "frame_index": 2,
+      "timestamp_sec": 130.0,
+      "wall_ts_utc": "2026-12-01T10:02:10Z",
+      "zone_id": "zone_entrance",
+      "description": "Daytime: Blue truck idling near the main entrance."
+    },
+    {
+      "frame_index": 3,
+      "timestamp_sec": 195.0,
+      "wall_ts_utc": "2026-12-01T10:03:15Z",
+      "zone_id": "zone_entrance",
+      "description": "Daytime: Blue truck still parked near the main entrance."
+    },
+    {
+      "frame_index": 4,
+      "timestamp_sec": 220.0,
+      "wall_ts_utc": "2026-12-01T10:03:40Z",
+      "zone_id": "zone_entrance",
+      "description": "Daytime: Blue truck remains parked near the main entrance."
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+condition_id,total_scenarios,tp,fp,fn,precision,recall,f1,raw_alerts_emitted,duplicate_emissions,alert_noise_count,raw_alert_delta_vs_full,noise_delta_vs_full,affected_scenarios
+full_system,19,10,0,0,1.0,1.0,1.0,10,0,0,0,0,
+no_entity_correlation,19,6,7,4,0.4615,0.6,0.5217,13,6,7,3,7,gt_04_restricted_zone_entry;gt_05_repeat_entry_cross_patrol;gt_09_vehicle_loitering_entrance;gt_13_intra_run_departure_return;gt_16_night_loitering;gt_17_midnight_wrap_after_hours
+no_replay_deduplication,19,10,9,0,0.5263,1.0,0.6896,19,8,9,9,9,gt_04_restricted_zone_entry;gt_05_repeat_entry_cross_patrol;gt_09_vehicle_loitering_entrance;gt_12_visual_restricted_loiter;gt_16_night_loitering;gt_17_midnight_wrap_after_hours
+no_zone_eligibility_policy,19,10,2,0,0.8333,1.0,0.9091,12,0,2,2,2,gt_14_public_zone_repeat_excluded;gt_15_entrance_repeat_excluded

@@ -1,0 +1,27 @@
+{
+  "scenario_id": "sim_01_normal_daytime",
+  "title": "Routine Perimeter Sweep (No-Telemetry Evaluation Baseline)",
+  "category": "normal_patrol",
+  "description": "Routine daytime perimeter sweep showing normal worker presence and clear gates.",
+  "fps_simulated": 0.5,
+  "frames": [
+    {
+      "frame_index": 0,
+      "timestamp_sec": 0.0,
+      "zone_id": "zone_entrance",
+      "description": "Daytime sweep over main entrance; a guard wearing a high-visibility vest walks along the gatehouse."
+    },
+    {
+      "frame_index": 1,
+      "timestamp_sec": 2.0,
+      "zone_id": "zone_loading_bay",
+      "description": "White delivery van parked at the loading bay during morning hours."
+    },
+    {
+      "frame_index": 2,
+      "timestamp_sec": 4.0,
+      "zone_id": "zone_perimeter_north",
+      "description": "Daylight view of north perimeter fence; a worker passes outside the fence line."
+    }
+  ]
+}

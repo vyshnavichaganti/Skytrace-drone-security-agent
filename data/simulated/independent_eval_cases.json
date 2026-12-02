@@ -1,0 +1,851 @@
+{
+  "version": "1.0",
+  "extraction_cases": [
+    {
+      "case_id": "ext_01_paraphrase_van",
+      "split": "dev",
+      "category": "paraphrase",
+      "text": "A white box truck paused outside the cargo dock during morning shift.",
+      "zone_hint": null,
+      "expected_object_label": "truck",
+      "expected_color": "white",
+      "expected_vehicle_type": "box truck",
+      "expected_zone_id": "zone_loading_bay",
+      "expected_clothing": null,
+      "expected_activity": null,
+      "expected_make_model": null
+    },
+    {
+      "case_id": "ext_02_synonym_pedestrian",
+      "split": "dev",
+      "category": "synonym",
+      "text": "Pedestrian wearing a red jacket strolling beside the front gate.",
+      "zone_hint": null,
+      "expected_object_label": "person",
+      "expected_color": "red",
+      "expected_vehicle_type": null,
+      "expected_zone_id": "zone_entrance",
+      "expected_clothing": "red jacket",
+      "expected_activity": null,
+      "expected_make_model": null
+    },
+    {
+      "case_id": "ext_03_synonym_lorry",
+      "split": "dev",
+      "category": "synonym",
+      "text": "Heavy commercial lorry reversing near the loading dock.",
+      "zone_hint": null,
+      "expected_object_label": "truck",
+      "expected_color": null,
+      "expected_vehicle_type": "lorry",
+      "expected_zone_id": "zone_loading_bay",
+      "expected_clothing": null,
+      "expected_activity": null,
+      "expected_make_model": null
+    },
+    {
+      "case_id": "ext_04_paraphrase_sedan",
+      "split": "dev",
+      "category": "paraphrase",
+      "text": "Silver Honda Civic coupe idling near the gatehouse.",
+      "zone_hint": null,
+      "expected_object_label": "car",
+      "expected_color": "silver",
+      "expected_vehicle_type": "coupe",
+      "expected_zone_id": "zone_entrance",
+      "expected_clothing": null,
+      "expected_activity": "idling",
+      "expected_make_model": "Honda Civic"
+    },
+    {
+      "case_id": "ext_05_synonym_uav",
+      "split": "dev",
+      "category": "synonym",
+      "text": "Small black quadcopter hovering above the secure yard.",
+      "zone_hint": null,
+      "expected_object_label": "drone",
+      "expected_color": "black",
+      "expected_vehicle_type": null,
+      "expected_zone_id": "zone_restricted_yard",
+      "expected_clothing": null,
+      "expected_activity": "hovering",
+      "expected_make_model": null
+    },
+    {
+      "case_id": "ext_06_synonym_hatchback",
+      "split": "dev",
+      "category": "paraphrase",
+      "text": "Blue hatchback entering past the entry gate.",
+      "zone_hint": null,
+      "expected_object_label": "car",
+      "expected_color": "blue",
+      "expected_vehicle_type": "hatchback",
+      "expected_zone_id": "zone_entrance",
+      "expected_clothing": null,
+      "expected_activity": "entering",
+      "expected_make_model": null
+    },
+    {
+      "case_id": "ext_07_missing_attrs_person",
+      "split": "dev",
+      "category": "missing_attr",
+      "text": "Someone walked across the perimeter fence.",
+      "zone_hint": null,
+      "expected_object_label": "person",
+      "expected_color": null,
+      "expected_vehicle_type": null,
+      "expected_zone_id": "zone_perimeter_north",
+      "expected_clothing": null,
+      "expected_activity": null,
+      "expected_make_model": null
+    },
+    {
+      "case_id": "ext_08_missing_attrs_zone",
+      "split": "dev",
+      "category": "missing_attr",
+      "text": "Vehicle observed moving briefly.",
+      "zone_hint": null,
+      "expected_object_label": "car",
+      "expected_color": null,
+      "expected_vehicle_type": null,
+      "expected_zone_id": null,
+      "expected_clothing": null,
+      "expected_activity": null,
+      "expected_make_model": null
+    },
+    {
+      "case_id": "ext_09_synonym_crimson_coat",
+      "split": "dev",
+      "category": "synonym",
+      "text": "Individual wearing a crimson coat near the north perimeter.",
+      "zone_hint": null,
+      "expected_object_label": "person",
+      "expected_color": "red",
+      "expected_vehicle_type": null,
+      "expected_zone_id": "zone_perimeter_north",
+      "expected_clothing": "crimson coat",
+      "expected_activity": null,
+      "expected_make_model": null
+    },
+    {
+      "case_id": "ext_10_synonym_navy_suv",
+      "split": "dev",
+      "category": "synonym",
+      "text": "Navy Ford Explorer SUV parked inside the server yard.",
+      "zone_hint": null,
+      "expected_object_label": "car",
+      "expected_color": "blue",
+      "expected_vehicle_type": "suv",
+      "expected_zone_id": "zone_restricted_yard",
+      "expected_clothing": null,
+      "expected_activity": "parked",
+      "expected_make_model": "Ford Explorer"
+    },
+    {
+      "case_id": "ext_11_typo_vehicle",
+      "split": "dev",
+      "category": "typo",
+      "text": "Silvr sedan parked near the main entrnce.",
+      "zone_hint": null,
+      "expected_object_label": "car",
+      "expected_color": "silver",
+      "expected_vehicle_type": "sedan",
+      "expected_zone_id": "zone_entrance",
+      "expected_clothing": null,
+      "expected_activity": "parked",
+      "expected_make_model": null
+    },
+    {
+      "case_id": "ext_12_typo_truck",
+      "split": "dev",
+      "category": "typo",
+      "text": "Blak Ford F-150 pikup approaching loading bay.",
+      "zone_hint": null,
+      "expected_object_label": "truck",
+      "expected_color": "black",
+      "expected_vehicle_type": "pickup",
+      "expected_zone_id": "zone_loading_bay",
+      "expected_clothing": null,
+      "expected_activity": "approaching",
+      "expected_make_model": "Ford F-150"
+    },
+    {
+      "case_id": "ext_13_paraphrase_grey",
+      "split": "dev",
+      "category": "paraphrase",
+      "text": "Dark grey motorcycle passing along the fence line.",
+      "zone_hint": null,
+      "expected_object_label": "motorcycle",
+      "expected_color": "gray",
+      "expected_vehicle_type": null,
+      "expected_zone_id": "zone_perimeter_north",
+      "expected_clothing": null,
+      "expected_activity": "passing",
+      "expected_make_model": null
+    },
+    {
+      "case_id": "ext_14_unknown_shape",
+      "split": "dev",
+      "category": "missing_attr",
+      "text": "Unidentified silhouette drifting near the perimeter.",
+      "zone_hint": null,
+      "expected_object_label": "unknown",
+      "expected_color": null,
+      "expected_vehicle_type": null,
+      "expected_zone_id": "zone_perimeter_north",
+      "expected_clothing": null,
+      "expected_activity": null,
+      "expected_make_model": null
+    },
+    {
+      "case_id": "ext_15_conflicting_text",
+      "split": "dev",
+      "category": "conflicting",
+      "text": "Unclear daytime reflection, possibly dark jacket person or shadow near entrance.",
+      "zone_hint": null,
+      "expected_object_label": "person",
+      "expected_color": null,
+      "expected_vehicle_type": null,
+      "expected_zone_id": "zone_entrance",
+      "expected_clothing": "dark jacket",
+      "expected_activity": null,
+      "expected_make_model": null
+    },
+    {
+      "case_id": "ext_16_shuttle_bus",
+      "split": "dev",
+      "category": "synonym",
+      "text": "White employee shuttle bus stopped at the main entrance.",
+      "zone_hint": null,
+      "expected_object_label": "bus",
+      "expected_color": "white",
+      "expected_vehicle_type": null,
+      "expected_zone_id": "zone_entrance",
+      "expected_clothing": null,
+      "expected_activity": "stopped",
+      "expected_make_model": null
+    },
+    {
+      "case_id": "ext_17_cyclist",
+      "split": "dev",
+      "category": "synonym",
+      "text": "Cyclist wearing a yellow vest riding past the north perimeter.",
+      "zone_hint": null,
+      "expected_object_label": "bicycle",
+      "expected_color": "yellow",
+      "expected_vehicle_type": null,
+      "expected_zone_id": "zone_perimeter_north",
+      "expected_clothing": "yellow vest",
+      "expected_activity": null,
+      "expected_make_model": null
+    },
+    {
+      "case_id": "ext_18_sprinter",
+      "split": "dev",
+      "category": "paraphrase",
+      "text": "Silver Mercedes Sprinter delivery van near the loading bay.",
+      "zone_hint": null,
+      "expected_object_label": "truck",
+      "expected_color": "silver",
+      "expected_vehicle_type": "delivery van",
+      "expected_zone_id": "zone_loading_bay",
+      "expected_clothing": null,
+      "expected_activity": null,
+      "expected_make_model": "Mercedes Sprinter"
+    },
+    {
+      "case_id": "ext_19_dark_hoodie",
+      "split": "dev",
+      "category": "paraphrase",
+      "text": "Person wearing a black hoodie loitering by the restricted yard.",
+      "zone_hint": null,
+      "expected_object_label": "person",
+      "expected_color": "black",
+      "expected_vehicle_type": null,
+      "expected_zone_id": "zone_restricted_yard",
+      "expected_clothing": "black hoodie",
+      "expected_activity": "loitering",
+      "expected_make_model": null
+    },
+    {
+      "case_id": "ext_20_empty_desc",
+      "split": "dev",
+      "category": "missing_attr",
+      "text": "",
+      "zone_hint": null,
+      "expected_object_label": "unknown",
+      "expected_color": null,
+      "expected_vehicle_type": null,
+      "expected_zone_id": null,
+      "expected_clothing": null,
+      "expected_activity": null,
+      "expected_make_model": null
+    },
+    {
+      "case_id": "ext_ho_01_navy_pickup",
+      "split": "held_out",
+      "category": "paraphrase",
+      "text": "Navy pickup truck waiting near loading bay 1.",
+      "zone_hint": null,
+      "expected_object_label": "truck",
+      "expected_color": "blue",
+      "expected_vehicle_type": "pickup truck",
+      "expected_zone_id": "zone_loading_bay",
+      "expected_clothing": null,
+      "expected_activity": "waiting",
+      "expected_make_model": null
+    },
+    {
+      "case_id": "ext_ho_02_contractor_coat",
+      "split": "held_out",
+      "category": "synonym",
+      "text": "Security contractor in a grey coat walking along north fence.",
+      "zone_hint": null,
+      "expected_object_label": "person",
+      "expected_color": "gray",
+      "expected_vehicle_type": null,
+      "expected_zone_id": "zone_perimeter_north",
+      "expected_clothing": "grey coat",
+      "expected_activity": "walking",
+      "expected_make_model": null
+    },
+    {
+      "case_id": "ext_ho_03_toyota_tacoma",
+      "split": "held_out",
+      "category": "paraphrase",
+      "text": "White Toyota Tacoma pickup entering main gate.",
+      "zone_hint": null,
+      "expected_object_label": "truck",
+      "expected_color": "white",
+      "expected_vehicle_type": "pickup truck",
+      "expected_zone_id": "zone_entrance",
+      "expected_clothing": null,
+      "expected_activity": "entering",
+      "expected_make_model": "Toyota Tacoma"
+    },
+    {
+      "case_id": "ext_ho_04_burgundy_suv",
+      "split": "held_out",
+      "category": "synonym",
+      "text": "Burgundy SUV parked inside parking garage.",
+      "zone_hint": null,
+      "expected_object_label": "car",
+      "expected_color": "red",
+      "expected_vehicle_type": "suv",
+      "expected_zone_id": "zone_garage",
+      "expected_clothing": null,
+      "expected_activity": "parked",
+      "expected_make_model": null
+    },
+    {
+      "case_id": "ext_ho_05_visitor_backpack",
+      "split": "held_out",
+      "category": "paraphrase",
+      "text": "Lone visitor near the restricted yard wearing a dark hoodie.",
+      "zone_hint": null,
+      "expected_object_label": "person",
+      "expected_color": "black",
+      "expected_vehicle_type": null,
+      "expected_zone_id": "zone_restricted_yard",
+      "expected_clothing": "dark hoodie",
+      "expected_activity": null,
+      "expected_make_model": null
+    },
+    {
+      "case_id": "ext_ho_06_charcoal_cargo_van",
+      "split": "held_out",
+      "category": "synonym",
+      "text": "Charcoal cargo van reversing at loading dock.",
+      "zone_hint": null,
+      "expected_object_label": "truck",
+      "expected_color": "gray",
+      "expected_vehicle_type": "cargo van",
+      "expected_zone_id": "zone_loading_bay",
+      "expected_clothing": null,
+      "expected_activity": "reversing",
+      "expected_make_model": null
+    },
+    {
+      "case_id": "ext_ho_07_orange_safety_vest",
+      "split": "held_out",
+      "category": "paraphrase",
+      "text": "Worker wearing orange safety vest crossing main entrance.",
+      "zone_hint": null,
+      "expected_object_label": "person",
+      "expected_color": "orange",
+      "expected_vehicle_type": null,
+      "expected_zone_id": "zone_entrance",
+      "expected_clothing": "orange safety vest",
+      "expected_activity": "crossing",
+      "expected_make_model": null
+    },
+    {
+      "case_id": "ext_ho_08_maroon_sedan",
+      "split": "held_out",
+      "category": "synonym",
+      "text": "Maroon sedan leaving the garage lane.",
+      "zone_hint": null,
+      "expected_object_label": "car",
+      "expected_color": "red",
+      "expected_vehicle_type": "sedan",
+      "expected_zone_id": "zone_garage",
+      "expected_clothing": null,
+      "expected_activity": "leaving",
+      "expected_make_model": null
+    },
+    {
+      "case_id": "ext_ho_09_fog_unknown",
+      "split": "held_out",
+      "category": "missing_attr",
+      "text": "Unidentified shape moving near north perimeter in dense fog.",
+      "zone_hint": null,
+      "expected_object_label": "unknown",
+      "expected_color": null,
+      "expected_vehicle_type": null,
+      "expected_zone_id": "zone_perimeter_north",
+      "expected_clothing": null,
+      "expected_activity": null,
+      "expected_make_model": null
+    },
+    {
+      "case_id": "ext_ho_10_green_utility_cart",
+      "split": "held_out",
+      "category": "synonym",
+      "text": "Green utility cart stopped beside south storage bay.",
+      "zone_hint": "zone_loading_bay",
+      "expected_object_label": "truck",
+      "expected_color": "green",
+      "expected_vehicle_type": null,
+      "expected_zone_id": "zone_loading_bay",
+      "expected_clothing": null,
+      "expected_activity": "stopped",
+      "expected_make_model": null
+    },
+    {
+      "case_id": "ext_ho_11_white_panel_van",
+      "split": "held_out",
+      "category": "paraphrase",
+      "text": "White panel van parked outside restricted yard gate.",
+      "zone_hint": null,
+      "expected_object_label": "truck",
+      "expected_color": "white",
+      "expected_vehicle_type": "panel van",
+      "expected_zone_id": "zone_restricted_yard",
+      "expected_clothing": null,
+      "expected_activity": "parked",
+      "expected_make_model": null
+    },
+    {
+      "case_id": "ext_ho_12_motorbike",
+      "split": "held_out",
+      "category": "synonym",
+      "text": "Motorbike approaching the entry gatehouse.",
+      "zone_hint": null,
+      "expected_object_label": "motorcycle",
+      "expected_color": null,
+      "expected_vehicle_type": null,
+      "expected_zone_id": "zone_entrance",
+      "expected_clothing": null,
+      "expected_activity": "approaching",
+      "expected_make_model": null
+    },
+    {
+      "case_id": "ext_ho_13_blue_f150_idling",
+      "split": "held_out",
+      "category": "paraphrase",
+      "text": "Dark blue Ford F150 idling outside main gate.",
+      "zone_hint": null,
+      "expected_object_label": "truck",
+      "expected_color": "blue",
+      "expected_vehicle_type": "pickup truck",
+      "expected_zone_id": "zone_entrance",
+      "expected_clothing": null,
+      "expected_activity": "idling",
+      "expected_make_model": "Ford F-150"
+    },
+    {
+      "case_id": "ext_ho_14_crouched_figure",
+      "split": "held_out",
+      "category": "missing_attr",
+      "text": "Shadowy person crouched behind restricted yard shed.",
+      "zone_hint": null,
+      "expected_object_label": "person",
+      "expected_color": null,
+      "expected_vehicle_type": null,
+      "expected_zone_id": "zone_restricted_yard",
+      "expected_clothing": null,
+      "expected_activity": null,
+      "expected_make_model": null
+    }
+  ],
+  "scenario_cases": [
+    {
+      "eval_id": "ind_01_normal_daytime",
+      "split": "dev",
+      "title": "Independent Normal Daytime Sweep",
+      "category": "normal_daytime_activity",
+      "include_telemetry": true,
+      "prior_frames": [],
+      "frames": [
+        {
+          "frame_index": 0,
+          "timestamp_sec": 0.0,
+          "wall_ts_utc": "2026-12-01T11:00:00Z",
+          "zone_id": "zone_entrance",
+          "description": "Daytime security guard wearing high-visibility vest near gatehouse."
+        },
+        {
+          "frame_index": 1,
+          "timestamp_sec": 4.0,
+          "wall_ts_utc": "2026-12-01T11:00:04Z",
+          "zone_id": "zone_perimeter_north",
+          "description": "Routine daytime patrol outside north perimeter fence."
+        }
+      ],
+      "expected_rule_ids": [],
+      "notes": ""
+    },
+    {
+      "eval_id": "ind_02_authorized_loading_vehicle",
+      "split": "dev",
+      "title": "Authorized Delivery Vehicle at Public Loading Bay",
+      "category": "authorized_vehicle",
+      "include_telemetry": true,
+      "prior_frames": [
+        {
+          "frame_index": 0,
+          "timestamp_sec": 0.0,
+          "wall_ts_utc": "2026-12-01T08:30:00Z",
+          "zone_id": "zone_loading_bay",
+          "description": "Daytime: White Mercedes Sprinter delivery van unloading at cargo dock."
+        }
+      ],
+      "frames": [
+        {
+          "frame_index": 0,
+          "timestamp_sec": 0.0,
+          "wall_ts_utc": "2026-12-01T13:15:00Z",
+          "zone_id": "zone_loading_bay",
+          "description": "Daytime: White Mercedes Sprinter delivery van parked at loading bay."
+        }
+      ],
+      "expected_rule_ids": [],
+      "notes": ""
+    },
+    {
+      "eval_id": "ind_03_short_vehicle_stop",
+      "split": "dev",
+      "title": "Short Vehicle Stop Under Dwell Threshold",
+      "category": "short_vehicle_stop",
+      "include_telemetry": true,
+      "prior_frames": [],
+      "frames": [
+        {
+          "frame_index": 0,
+          "timestamp_sec": 0.0,
+          "wall_ts_utc": "2026-12-01T12:00:00Z",
+          "zone_id": "zone_entrance",
+          "description": "Daytime: Silver Toyota Camry stopped at gatehouse."
+        },
+        {
+          "frame_index": 1,
+          "timestamp_sec": 25.0,
+          "wall_ts_utc": "2026-12-01T12:00:25Z",
+          "zone_id": "zone_entrance",
+          "description": "Daytime: Silver Toyota Camry leaving the main entrance."
+        }
+      ],
+      "expected_rule_ids": [],
+      "notes": ""
+    },
+    {
+      "eval_id": "ind_04_two_similar_vehicles",
+      "split": "dev",
+      "title": "Two Similar Pickups With Conflicting Colors",
+      "category": "two_similar_vehicles",
+      "include_telemetry": true,
+      "prior_frames": [
+        {
+          "frame_index": 0,
+          "timestamp_sec": 0.0,
+          "wall_ts_utc": "2026-12-01T09:00:00Z",
+          "zone_id": "zone_entrance",
+          "description": "Daytime: Black Ford F-150 pickup truck passing main entrance."
+        }
+      ],
+      "frames": [
+        {
+          "frame_index": 0,
+          "timestamp_sec": 0.0,
+          "wall_ts_utc": "2026-12-01T14:00:00Z",
+          "zone_id": "zone_entrance",
+          "description": "Daytime: Blue Ford F-150 pickup truck passing main entrance."
+        }
+      ],
+      "expected_rule_ids": [],
+      "notes": ""
+    },
+    {
+      "eval_id": "ind_05_missing_telemetry",
+      "split": "dev",
+      "title": "Patrol Without GPS Telemetry",
+      "category": "missing_telemetry",
+      "include_telemetry": false,
+      "prior_frames": [],
+      "frames": [
+        {
+          "frame_index": 0,
+          "timestamp_sec": 0.0,
+          "zone_id": "zone_entrance",
+          "description": "Daytime: Pedestrian walking past front gate."
+        },
+        {
+          "frame_index": 1,
+          "timestamp_sec": 6.0,
+          "zone_id": null,
+          "description": "Car traveling off-property without zone tag."
+        }
+      ],
+      "expected_rule_ids": [],
+      "notes": ""
+    },
+    {
+      "eval_id": "ind_06_unknown_objects",
+      "split": "dev",
+      "title": "Ambiguous Unknown Object Near Perimeter & Secure Yard",
+      "category": "unknown_objects",
+      "include_telemetry": true,
+      "prior_frames": [],
+      "frames": [
+        {
+          "frame_index": 0,
+          "timestamp_sec": 0.0,
+          "zone_id": "zone_perimeter_north",
+          "description": "Unidentified shadow drifting along fence line."
+        },
+        {
+          "frame_index": 1,
+          "timestamp_sec": 5.0,
+          "zone_id": "zone_restricted_yard",
+          "description": "Unclear unidentified object near secure yard."
+        }
+      ],
+      "expected_rule_ids": [],
+      "notes": ""
+    },
+    {
+      "eval_id": "ind_07_after_hours_activity",
+      "split": "dev",
+      "title": "After-Hours Intrusion Confirmed by UTC Wall Clock",
+      "category": "after_hours_activity",
+      "include_telemetry": true,
+      "prior_frames": [],
+      "frames": [
+        {
+          "frame_index": 0,
+          "timestamp_sec": 0.0,
+          "wall_ts_utc": "2026-12-01T23:15:00Z",
+          "zone_id": "zone_perimeter_north",
+          "description": "Black Honda Accord sedan parked along north perimeter."
+        }
+      ],
+      "expected_rule_ids": [
+        "RULE_AFTER_HOURS_ACTIVITY"
+      ],
+      "notes": ""
+    },
+    {
+      "eval_id": "ind_08_genuine_repeat_visit",
+      "split": "dev",
+      "title": "Genuine Repeat Visit Across Two Distinct Patrols (Garage)",
+      "category": "genuine_repeat_visit",
+      "include_telemetry": true,
+      "prior_frames": [
+        {
+          "frame_index": 0,
+          "timestamp_sec": 0.0,
+          "wall_ts_utc": "2026-12-01T10:00:00Z",
+          "zone_id": "zone_garage",
+          "description": "Daytime: Red Ford Explorer SUV approaching garage."
+        }
+      ],
+      "frames": [
+        {
+          "frame_index": 0,
+          "timestamp_sec": 0.0,
+          "wall_ts_utc": "2026-12-01T15:00:00Z",
+          "zone_id": "zone_garage",
+          "description": "Daytime: Red Ford Explorer SUV returning to garage."
+        }
+      ],
+      "expected_rule_ids": [
+        "RULE_REPEAT_ENTRY"
+      ],
+      "notes": ""
+    },
+    {
+      "eval_id": "ind_10_entrance_repeat_excluded",
+      "split": "dev",
+      "title": "Repeat Transit Vehicle at Main Entrance Excluded by Policy",
+      "category": "entrance_repeat_excluded",
+      "include_telemetry": true,
+      "prior_frames": [
+        {
+          "frame_index": 0,
+          "timestamp_sec": 0.0,
+          "wall_ts_utc": "2026-12-01T10:00:00Z",
+          "zone_id": "zone_entrance",
+          "description": "Daytime: Red Ford Explorer SUV approaching main entrance."
+        }
+      ],
+      "frames": [
+        {
+          "frame_index": 0,
+          "timestamp_sec": 0.0,
+          "wall_ts_utc": "2026-12-01T15:00:00Z",
+          "zone_id": "zone_entrance",
+          "description": "Daytime: Red Ford Explorer SUV returning to main entrance."
+        }
+      ],
+      "expected_rule_ids": [],
+      "notes": ""
+    },
+    {
+      "eval_id": "ind_09_restricted_entry",
+      "split": "dev",
+      "title": "Unauthorized Pedestrian in Restricted Server Yard",
+      "category": "restricted_zone_entry",
+      "include_telemetry": true,
+      "prior_frames": [],
+      "frames": [
+        {
+          "frame_index": 0,
+          "timestamp_sec": 0.0,
+          "wall_ts_utc": "2026-12-01T14:30:00Z",
+          "zone_id": "zone_restricted_yard",
+          "description": "Daytime: Individual wearing a black hoodie inside restricted server yard."
+        },
+        {
+          "frame_index": 1,
+          "timestamp_sec": 5.0,
+          "wall_ts_utc": "2026-12-01T14:30:05Z",
+          "zone_id": "zone_restricted_yard",
+          "description": "Daytime: Individual wearing a black hoodie beside server yard door."
+        }
+      ],
+      "expected_rule_ids": [
+        "RULE_RESTRICTED_ZONE_ENTRY"
+      ],
+      "notes": ""
+    },
+    {
+      "eval_id": "ind_ho_01_night_loitering",
+      "split": "held_out",
+      "title": "Held-Out Night Loitering Near North Perimeter",
+      "category": "night_loitering",
+      "include_telemetry": true,
+      "prior_frames": [],
+      "frames": [
+        {
+          "frame_index": 0,
+          "timestamp_sec": 0.0,
+          "wall_ts_utc": "2026-12-02T23:30:00Z",
+          "zone_id": "zone_perimeter_north",
+          "description": "Nighttime: Person wearing grey jacket lingering near north perimeter fence."
+        },
+        {
+          "frame_index": 1,
+          "timestamp_sec": 90.0,
+          "wall_ts_utc": "2026-12-02T23:31:30Z",
+          "zone_id": "zone_perimeter_north",
+          "description": "Nighttime: Same person still standing beside north perimeter fence."
+        },
+        {
+          "frame_index": 2,
+          "timestamp_sec": 180.0,
+          "wall_ts_utc": "2026-12-02T23:33:00Z",
+          "zone_id": "zone_perimeter_north",
+          "description": "Nighttime: Person continues pacing along north perimeter fence."
+        }
+      ],
+      "expected_rule_ids": [
+        "RULE_AFTER_HOURS_ACTIVITY",
+        "RULE_LOITERING"
+      ],
+      "notes": ""
+    },
+    {
+      "eval_id": "ind_ho_02_authorized_courier",
+      "split": "held_out",
+      "title": "Held-Out Authorized Daytime Courier in Loading Bay",
+      "category": "authorized_delivery",
+      "include_telemetry": true,
+      "prior_frames": [],
+      "frames": [
+        {
+          "frame_index": 0,
+          "timestamp_sec": 0.0,
+          "wall_ts_utc": "2026-12-02T11:15:00Z",
+          "zone_id": "zone_loading_bay",
+          "description": "Daytime: White delivery van reversing toward loading dock."
+        },
+        {
+          "frame_index": 1,
+          "timestamp_sec": 12.0,
+          "wall_ts_utc": "2026-12-02T11:15:12Z",
+          "zone_id": "zone_loading_bay",
+          "description": "Daytime: White delivery van unloading and departing loading dock."
+        }
+      ],
+      "expected_rule_ids": [],
+      "notes": ""
+    },
+    {
+      "eval_id": "ind_ho_03_missing_tel_night_unknown",
+      "split": "held_out",
+      "title": "Held-Out Unknown Motion Without Telemetry or Wall Clock",
+      "category": "missing_telemetry_unknown",
+      "include_telemetry": false,
+      "prior_frames": [],
+      "frames": [
+        {
+          "frame_index": 0,
+          "timestamp_sec": 0.0,
+          "zone_id": null,
+          "description": "Unidentified shape crossing courtyard in darkness."
+        }
+      ],
+      "expected_rule_ids": [],
+      "notes": ""
+    },
+    {
+      "eval_id": "ind_ho_04_repeat_toyota_garage",
+      "split": "held_out",
+      "title": "Held-Out Cross-Patrol White Toyota Pickup Repeat Entry in Garage",
+      "category": "genuine_repeat_visit",
+      "include_telemetry": true,
+      "prior_frames": [
+        {
+          "frame_index": 0,
+          "timestamp_sec": 0.0,
+          "wall_ts_utc": "2026-12-02T09:00:00Z",
+          "zone_id": "zone_garage",
+          "description": "Daytime: White Toyota Tacoma pickup parked inside parking garage."
+        }
+      ],
+      "frames": [
+        {
+          "frame_index": 0,
+          "timestamp_sec": 0.0,
+          "wall_ts_utc": "2026-12-02T13:30:00Z",
+          "zone_id": "zone_garage",
+          "description": "Daytime: White Toyota Tacoma pickup returning to parking garage."
+        }
+      ],
+      "expected_rule_ids": [
+        "RULE_REPEAT_ENTRY"
+      ],
+      "notes": ""
+    }
+  ]
+}

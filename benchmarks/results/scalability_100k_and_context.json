@@ -1,0 +1,202 @@
+{
+  "generated_at": "2026-12-02T04:14:19.718424+00:00",
+  "environment": {
+    "os": "Windows-10-10.0.26300-SP0",
+    "machine": "AMD64",
+    "processor": "Intel64 Family 6 Model 154 Stepping 4, GenuineIntel",
+    "cpu_physical_cores": 10,
+    "cpu_logical_cores": 12,
+    "ram_total_gb": 15.68,
+    "python_version": "3.10.9",
+    "sqlite_version": "3.39.4"
+  },
+  "database_settings": {
+    "storage": "Temporary local SQLite database per workload",
+    "journal_mode": "wal",
+    "foreign_keys": 1,
+    "synchronous": 1,
+    "busy_timeout_ms": 5000,
+    "fts5_tokenizer": "porter unicode61"
+  },
+  "query_scaling_1k_10k_100k": [
+    {
+      "scale_frames": 1000,
+      "setup_mode": "bulk_transaction_seeded_query_benchmark",
+      "observations_indexed": 1000,
+      "events_indexed": 100,
+      "db_file_size_mb": 1.828,
+      "bulk_seed_time_sec": 0.0557,
+      "fts5_search_latency": {
+        "samples": 30,
+        "mean_ms": 3.693,
+        "median_ms": 3.866,
+        "p95_ms": 4.86,
+        "min_ms": 2.42,
+        "max_ms": 6.55
+      },
+      "structured_query_latency": {
+        "samples": 30,
+        "mean_ms": 4.211,
+        "median_ms": 3.917,
+        "p95_ms": 6.098,
+        "min_ms": 3.367,
+        "max_ms": 6.433
+      },
+      "event_query_latency": {
+        "samples": 30,
+        "mean_ms": 12.537,
+        "median_ms": 11.579,
+        "p95_ms": 14.642,
+        "min_ms": 9.498,
+        "max_ms": 37.004
+      },
+      "analyst_retrieval_latency": {
+        "samples": 30,
+        "mean_ms": 64.864,
+        "median_ms": 76.403,
+        "p95_ms": 96.543,
+        "min_ms": 31.171,
+        "max_ms": 111.852
+      }
+    },
+    {
+      "scale_frames": 10000,
+      "setup_mode": "bulk_transaction_seeded_query_benchmark",
+      "observations_indexed": 10000,
+      "events_indexed": 1000,
+      "db_file_size_mb": 16.219,
+      "bulk_seed_time_sec": 0.495,
+      "fts5_search_latency": {
+        "samples": 30,
+        "mean_ms": 10.752,
+        "median_ms": 13.201,
+        "p95_ms": 15.482,
+        "min_ms": 4.241,
+        "max_ms": 15.95
+      },
+      "structured_query_latency": {
+        "samples": 30,
+        "mean_ms": 4.366,
+        "median_ms": 4.092,
+        "p95_ms": 5.511,
+        "min_ms": 3.502,
+        "max_ms": 8.08
+      },
+      "event_query_latency": {
+        "samples": 30,
+        "mean_ms": 13.788,
+        "median_ms": 13.654,
+        "p95_ms": 16.884,
+        "min_ms": 11.972,
+        "max_ms": 19.032
+      },
+      "analyst_retrieval_latency": {
+        "samples": 30,
+        "mean_ms": 68.419,
+        "median_ms": 83.445,
+        "p95_ms": 93.719,
+        "min_ms": 32.889,
+        "max_ms": 96.547
+      }
+    },
+    {
+      "scale_frames": 100000,
+      "setup_mode": "bulk_transaction_seeded_query_benchmark",
+      "observations_indexed": 100000,
+      "events_indexed": 10000,
+      "db_file_size_mb": 161.75,
+      "bulk_seed_time_sec": 4.9398,
+      "fts5_search_latency": {
+        "samples": 30,
+        "mean_ms": 86.929,
+        "median_ms": 107.278,
+        "p95_ms": 154.388,
+        "min_ms": 15.103,
+        "max_ms": 162.33
+      },
+      "structured_query_latency": {
+        "samples": 30,
+        "mean_ms": 4.746,
+        "median_ms": 4.569,
+        "p95_ms": 7.969,
+        "min_ms": 3.594,
+        "max_ms": 8.047
+      },
+      "event_query_latency": {
+        "samples": 30,
+        "mean_ms": 32.943,
+        "median_ms": 32.765,
+        "p95_ms": 44.122,
+        "min_ms": 25.208,
+        "max_ms": 58.914
+      },
+      "analyst_retrieval_latency": {
+        "samples": 30,
+        "mean_ms": 150.859,
+        "median_ms": 169.172,
+        "p95_ms": 250.136,
+        "min_ms": 52.508,
+        "max_ms": 267.627
+      }
+    }
+  ],
+  "context_size_comparisons": [
+    {
+      "frames_count": 50,
+      "observations_count": 50,
+      "events_count": 5,
+      "raw_observations_chars": 33279,
+      "raw_observations_est_tokens": 8320,
+      "hierarchical_summary_chars": 11911,
+      "hierarchical_summary_est_tokens": 2978,
+      "compression_ratio_x": 2.79,
+      "size_reduction_pct": 64.21,
+      "bounded_analyst_prompt_chars": 19164,
+      "bounded_analyst_prompt_est_tokens": 4791,
+      "bounded_compression_ratio_x": 1.74
+    },
+    {
+      "frames_count": 250,
+      "observations_count": 250,
+      "events_count": 25,
+      "raw_observations_chars": 166987,
+      "raw_observations_est_tokens": 41747,
+      "hierarchical_summary_chars": 55840,
+      "hierarchical_summary_est_tokens": 13960,
+      "compression_ratio_x": 2.99,
+      "size_reduction_pct": 66.56,
+      "bounded_analyst_prompt_chars": 45773,
+      "bounded_analyst_prompt_est_tokens": 11444,
+      "bounded_compression_ratio_x": 3.65
+    },
+    {
+      "frames_count": 1000,
+      "observations_count": 1000,
+      "events_count": 100,
+      "raw_observations_chars": 668689,
+      "raw_observations_est_tokens": 167173,
+      "hierarchical_summary_chars": 220337,
+      "hierarchical_summary_est_tokens": 55085,
+      "compression_ratio_x": 3.03,
+      "size_reduction_pct": 67.05,
+      "bounded_analyst_prompt_chars": 65834,
+      "bounded_analyst_prompt_est_tokens": 16459,
+      "bounded_compression_ratio_x": 10.16
+    },
+    {
+      "frames_count": 10000,
+      "observations_count": 10000,
+      "events_count": 1000,
+      "raw_observations_chars": 6697329,
+      "raw_observations_est_tokens": 1674333,
+      "hierarchical_summary_chars": 1869828,
+      "hierarchical_summary_est_tokens": 467457,
+      "compression_ratio_x": 3.58,
+      "size_reduction_pct": 72.08,
+      "bounded_analyst_prompt_chars": 102365,
+      "bounded_analyst_prompt_est_tokens": 25592,
+      "bounded_compression_ratio_x": 65.43
+    }
+  ],
+  "full_100k_pipeline_note": "100,000-frame indexed query scaling (frames, observations, FTS5, events, alerts) was measured directly via bulk-seeded SQLite WAL transactions; synchronous single-frame/per-observation full pipeline throughput & budget behavior is separately measured by benchmarks/run_benchmarks.py."
+}

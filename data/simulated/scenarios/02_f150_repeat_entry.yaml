@@ -1,0 +1,56 @@
+scenario_id: sim_02_f150_repeat_entry
+title: Blue Ford F-150 Departure and Garage Repeat Entry (IST)
+category: repeat_entry
+description: >
+  Blue Ford F-150 pickup truck observed at loading bay at 09:00 Asia/Kolkata, explicit
+  departure at 09:05, and candidate return inside the garage at 12:00 triggering one
+  RULE_REPEAT_ENTRY alert while preserving unverified identity uncertainty. Includes
+  internally consistent simulated telemetry samples (not real drone flight logs), with a
+  simulated battery swap/recharge between the 09:05 morning sortie (94.0% -> 88.0%) and
+  the 12:00 midday patrol sortie (91.0%).
+fps_simulated: 0.5
+telemetry_samples:
+  - timestamp_sec: 0.0
+    lat: 12.9718000
+    lon: 77.5949500
+    alt_m: 26.5
+    heading_deg: 95.0
+    speed_mps: 3.2
+    battery_pct: 94.0
+    camera_zone_hint: zone_loading_bay
+    data_origin: simulated_telemetry
+  - timestamp_sec: 300.0
+    lat: 12.9718200
+    lon: 77.5950100
+    alt_m: 27.0
+    heading_deg: 110.0
+    speed_mps: 2.8
+    battery_pct: 88.0
+    camera_zone_hint: zone_loading_bay
+    data_origin: simulated_telemetry
+  # Midday patrol sortie (~3h later) after simulated battery swap/recharge
+  - timestamp_sec: 10800.0
+    lat: 12.9714500
+    lon: 77.5944200
+    alt_m: 22.0
+    heading_deg: 260.0
+    speed_mps: 1.8
+    battery_pct: 91.0
+    camera_zone_hint: zone_garage
+    data_origin: simulated_telemetry
+frames:
+  - frame_index: 0
+    timestamp_sec: 0.0
+    wall_ts_utc: "2026-12-01T09:00:00+05:30"
+    zone_id: zone_loading_bay
+    description: "Blue Ford F-150 pickup truck stopped at the loading bay."
+  - frame_index: 1
+    timestamp_sec: 300.0
+    wall_ts_utc: "2026-12-01T09:05:00+05:30"
+    zone_id: zone_loading_bay
+    description: "Blue Ford F-150 pickup truck leaving the loading bay."
+  - frame_index: 2
+    timestamp_sec: 10800.0
+    wall_ts_utc: "2026-12-01T12:00:00+05:30"
+    zone_id: zone_garage
+    description: "Blue Ford F-150 pickup truck parked in the garage after returning."

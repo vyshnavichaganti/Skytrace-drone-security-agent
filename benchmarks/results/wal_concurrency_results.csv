@@ -1,0 +1,2 @@
+scale_frames,journal_mode,foreign_keys,synchronous,busy_timeout_ms,duration_sec,reader_threads,writer_ops_completed,reader_ops_completed,lock_errors_count,peak_wal_size_kb,checkpoint_pages_log,checkpoint_pages_checkpointed,checkpoint_latency_ms,writer_median_ms,writer_p95_ms,reader_median_ms,reader_p95_ms
+1000,wal,1,1,5000,3.061,4,56,596,0,3951.05,0,0,0.155,52.588,80.502,18.817,46.824

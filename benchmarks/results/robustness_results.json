@@ -1,0 +1,167 @@
+{
+  "total_cases": 20,
+  "passed_cases": 20,
+  "failed_cases": 0,
+  "cases": [
+    {
+      "case_id": "rob_01_missing_telemetry",
+      "category": "Missing telemetry",
+      "expected_behavior": "Preserve telemetry_quality='missing', null lat/lon, flag missing_telemetry.",
+      "actual_behavior": "sync_quality=missing, lat=None, flags=['missing_telemetry', 'text_simulated_input', 'unverified_entity_identity']",
+      "passed": true,
+      "defect_found": ""
+    },
+    {
+      "case_id": "rob_02_missing_timestamps",
+      "category": "Missing timestamps",
+      "expected_behavior": "No after-hours alert without wall clock or night tag; reject negative timestamp_sec.",
+      "actual_behavior": "after_hours_triggered=False, negative_ts_rejected=True",
+      "passed": true,
+      "defect_found": ""
+    },
+    {
+      "case_id": "rob_03_unknown_objects",
+      "category": "Unknown objects",
+      "expected_behavior": "Mark degraded evidence with unknown_object_present and emit 0 false alerts.",
+      "actual_behavior": "alerts=0, qualities=['degraded', 'degraded']",
+      "passed": true,
+      "defect_found": ""
+    },
+    {
+      "case_id": "rob_04_empty_patrols",
+      "category": "Empty patrols",
+      "expected_behavior": "Zero-count summary and insufficient-evidence analyst answer without crash.",
+      "actual_behavior": "frames=0, sufficient=False",
+      "passed": true,
+      "defect_found": ""
+    },
+    {
+      "case_id": "rob_05_duplicate_frames",
+      "category": "Duplicate frames",
+      "expected_behavior": "Enforce UNIQUE(run_id, frame_index) via DatabaseIntegrityError and keep 1 row.",
+      "actual_behavior": "integrity_error_raised=True, stored_frames=1",
+      "passed": true,
+      "defect_found": ""
+    },
+    {
+      "case_id": "rob_06_repeated_observations",
+      "category": "Repeated observations",
+      "expected_behavior": "Consolidate 3 person observations into 1 person event, emit 1 alert, suppressed_count=2.",
+      "actual_behavior": "total_events=2, person_events=1, alerts=1, suppressed=2",
+      "passed": true,
+      "defect_found": ""
+    },
+    {
+      "case_id": "rob_07_conflicting_attributes",
+      "category": "Conflicting object attributes",
+      "expected_behavior": "Color conflict blocks entity candidate linking and RULE_REPEAT_ENTRY.",
+      "actual_behavior": "candidates=0, alerts=0",
+      "passed": true,
+      "defect_found": ""
+    },
+    {
+      "case_id": "rob_08_similar_vehicles",
+      "category": "Similar vehicle descriptions",
+      "expected_behavior": "Link similar Black Ford F-150 as candidate_historical_match with is_identity_verified=False.",
+      "actual_behavior": "candidate_matches=1, verified_flags=[False]",
+      "passed": true,
+      "defect_found": ""
+    },
+    {
+      "case_id": "rob_09_missing_frame_images",
+      "category": "Missing frame images",
+      "expected_behavior": "frame_image_url=None when file absent; artifact GET returns 404/400 safely.",
+      "actual_behavior": "url=None, miss_code=404, trav_code=400",
+      "passed": true,
+      "defect_found": ""
+    },
+    {
+      "case_id": "rob_10_invalid_search_filters",
+      "category": "Invalid search filters",
+      "expected_behavior": "API returns HTTP 422 and toolkit raises ValidationError for end_ts_sec < start_ts_sec.",
+      "actual_behavior": "api_status=422, toolkit_validation_error=True",
+      "passed": true,
+      "defect_found": ""
+    },
+    {
+      "case_id": "rob_11_empty_and_special_fts5",
+      "category": "Empty FTS5 results",
+      "expected_behavior": "Return [] for unmatched terms and avoid FTS5 syntax errors on operators/punctuation.",
+      "actual_behavior": "miss_status=200, miss_len=0, punct_type=list",
+      "passed": true,
+      "defect_found": ""
+    },
+    {
+      "case_id": "rob_12_unknown_patrol_and_event_ids",
+      "category": "Invalid or unknown patrol IDs",
+      "expected_behavior": "Return clean HTTP 404 across patrol detail, analyst summary, and event detail.",
+      "actual_behavior": "codes=[404, 404, 404]",
+      "passed": true,
+      "defect_found": ""
+    },
+    {
+      "case_id": "rob_13_db_transaction_rollback",
+      "category": "Database transaction failure",
+      "expected_behavior": "Raise DatabaseIntegrityError on mid-transaction FK error and roll back partial insert.",
+      "actual_behavior": "integrity_err=True, runs_after=['r_tx_ok']",
+      "passed": true,
+      "defect_found": ""
+    },
+    {
+      "case_id": "rob_14_consecutive_observations",
+      "category": "Consecutive observations",
+      "expected_behavior": "65s continuous stationary frames keep visit_count=1 and emit 1 RULE_LOITERING alert only.",
+      "actual_behavior": "alerts=1 (['RULE_LOITERING']), visits=[1]",
+      "passed": true,
+      "defect_found": ""
+    },
+    {
+      "case_id": "rob_15_genuine_departure_return",
+      "category": "Genuine departure and return",
+      "expected_behavior": "Departure followed by re-appearance increments visit_count=2 and emits RULE_REPEAT_ENTRY.",
+      "actual_behavior": "repeat_alerts=1, visit_count=2",
+      "passed": true,
+      "defect_found": ""
+    },
+    {
+      "case_id": "rob_16_public_zone_and_repeated_scenario_runs",
+      "category": "Public-zone activity & repeated scenario execution",
+      "expected_behavior": "Repeated normal scenario runs and loading_bay->entrance vehicle patrols emit 0 repeat alerts.",
+      "actual_behavior": "run_ids_unique=True, bay_to_ent_alerts=0, total_alerts=0",
+      "passed": true,
+      "defect_found": ""
+    },
+    {
+      "case_id": "rob_17_paraphrased_descriptions",
+      "category": "Paraphrased descriptions",
+      "expected_behavior": "Synonyms ('box truck'/'cargo dock', 'pedestrian'/'gatehouse') normalize consistently.",
+      "actual_behavior": "p1=(truck,white,zone_loading_bay), p2=(person,red,zone_entrance)",
+      "passed": true,
+      "defect_found": ""
+    },
+    {
+      "case_id": "rob_18_missing_attributes",
+      "category": "Missing attributes",
+      "expected_behavior": "Leave color/make_model as None and preserve uncertainty_notes when unstated.",
+      "actual_behavior": "label=person, color=None, make_model=None, notes=1",
+      "passed": true,
+      "defect_found": ""
+    },
+    {
+      "case_id": "rob_19_out_of_order_timestamps",
+      "category": "Out-of-order timestamps",
+      "expected_behavior": "Sort out-of-order telemetry and observations chronologically with 0.0..20.0 window.",
+      "actual_behavior": "sync_ts=10.0, event_window=(0.0,20.0), alerts=1",
+      "passed": true,
+      "defect_found": ""
+    },
+    {
+      "case_id": "rob_20_stale_telemetry",
+      "category": "Stale telemetry",
+      "expected_behavior": "Classify delta in (max_sync_delta, stale_tolerance] as 'stale' and >stale_tolerance as 'missing'.",
+      "actual_behavior": "delta_4.5=stale, delta_10.0=missing",
+      "passed": true,
+      "defect_found": ""
+    }
+  ]
+}

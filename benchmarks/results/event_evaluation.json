@@ -1,0 +1,777 @@
+{
+  "dataset_version": "1.0",
+  "matching_criteria": "Patrol-scoped 1-to-1 match on (rule_id, zone_id, object_class), exact severity, trigger timestamp overlap with parent SecurityEvent [start_ts_sec, end_ts_sec], and supporting frame index overlap against unique deduplicated alerts.",
+  "duplicate_handling_policy": "Predicted alerts are deduplicated by (rule_id, zone_id, object_class) before scoring TP; additional un-suppressed alerts sharing an identical key are penalized as duplicate_emission FP.",
+  "total_scenarios": 19,
+  "mean_processing_latency_ms": 308.389,
+  "mean_trigger_delay_sec": 71.25,
+  "overall": {
+    "label": "OVERALL",
+    "tp": 10,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "duplicate_emissions_detected": 0
+  },
+  "per_rule": [
+    {
+      "label": "RULE_RESTRICTED_ZONE_ENTRY",
+      "tp": 2,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "duplicate_emissions_detected": 0
+    },
+    {
+      "label": "RULE_LOITERING",
+      "tp": 3,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "duplicate_emissions_detected": 0
+    },
+    {
+      "label": "RULE_AFTER_HOURS_ACTIVITY",
+      "tp": 3,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "duplicate_emissions_detected": 0
+    },
+    {
+      "label": "RULE_REPEAT_ENTRY",
+      "tp": 2,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "duplicate_emissions_detected": 0
+    }
+  ],
+  "scenarios": [
+    {
+      "eval_id": "gt_01_normal_daytime",
+      "title": "Normal Daytime Patrol",
+      "categories": [
+        "normal_patrol"
+      ],
+      "target_run_id": "eval_gt_01_normal_daytime",
+      "expected_alert_keys": [],
+      "predicted_unique_alert_keys": [],
+      "raw_predicted_alert_count": 0,
+      "duplicate_emission_count": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "false_positives": [],
+      "false_negatives": [],
+      "predicted_event_types": [
+        "patrol_observation"
+      ],
+      "event_type_recall": 1.0,
+      "source_frame_coverage": 1.0,
+      "temporal_overlap_ok": true,
+      "duplicate_suppression_ok": true,
+      "uncertainty_preserved_ok": true,
+      "degradation_flags_observed": [
+        "text_simulated_input"
+      ],
+      "telemetry_quality_observed": [
+        "matched"
+      ],
+      "processing_latency_ms": 276.22,
+      "trigger_delay_sec": null,
+      "notes": "Baseline normal daytime sweep verifying zero false alarms."
+    },
+    {
+      "eval_id": "gt_02_vehicle_transit",
+      "title": "Vehicle Entering and Leaving Monitored Entrance",
+      "categories": [
+        "normal_patrol"
+      ],
+      "target_run_id": "eval_gt_02_vehicle_transit",
+      "expected_alert_keys": [],
+      "predicted_unique_alert_keys": [],
+      "raw_predicted_alert_count": 0,
+      "duplicate_emission_count": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "false_positives": [],
+      "false_negatives": [],
+      "predicted_event_types": [
+        "patrol_observation"
+      ],
+      "event_type_recall": 1.0,
+      "source_frame_coverage": 1.0,
+      "temporal_overlap_ok": true,
+      "duplicate_suppression_ok": true,
+      "uncertainty_preserved_ok": true,
+      "degradation_flags_observed": [
+        "text_simulated_input",
+        "unverified_entity_identity"
+      ],
+      "telemetry_quality_observed": [
+        "matched"
+      ],
+      "processing_latency_ms": 307.874,
+      "trigger_delay_sec": null,
+      "notes": "Normal brief transit of a Silver Toyota Camry through zone_entrance."
+    },
+    {
+      "eval_id": "gt_03_vehicle_short_stay",
+      "title": "Vehicle Remaining Briefly Near Entrance (Sub-Threshold Dwell)",
+      "categories": [
+        "normal_patrol"
+      ],
+      "target_run_id": "eval_gt_03_vehicle_short_stay",
+      "expected_alert_keys": [],
+      "predicted_unique_alert_keys": [],
+      "raw_predicted_alert_count": 0,
+      "duplicate_emission_count": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "false_positives": [],
+      "false_negatives": [],
+      "predicted_event_types": [
+        "patrol_observation",
+        "stationary_presence"
+      ],
+      "event_type_recall": 1.0,
+      "source_frame_coverage": 1.0,
+      "temporal_overlap_ok": true,
+      "duplicate_suppression_ok": true,
+      "uncertainty_preserved_ok": true,
+      "degradation_flags_observed": [
+        "text_simulated_input",
+        "unverified_entity_identity"
+      ],
+      "telemetry_quality_observed": [
+        "matched"
+      ],
+      "processing_latency_ms": 578.453,
+      "trigger_delay_sec": null,
+      "notes": "Negative loitering control scenario."
+    },
+    {
+      "eval_id": "gt_04_restricted_zone_entry",
+      "title": "Person Approaching Restricted Server Yard",
+      "categories": [
+        "restricted_zone_entry",
+        "repeated_observations_without_duplicate_alerts"
+      ],
+      "target_run_id": "eval_gt_04_restricted_zone_entry",
+      "expected_alert_keys": [
+        "RULE_RESTRICTED_ZONE_ENTRY|zone_restricted_yard|person"
+      ],
+      "predicted_unique_alert_keys": [
+        "RULE_RESTRICTED_ZONE_ENTRY|zone_restricted_yard|person"
+      ],
+      "raw_predicted_alert_count": 1,
+      "duplicate_emission_count": 0,
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "false_positives": [],
+      "false_negatives": [],
+      "predicted_event_types": [
+        "restricted_zone_activity"
+      ],
+      "event_type_recall": 1.0,
+      "source_frame_coverage": 1.0,
+      "temporal_overlap_ok": true,
+      "duplicate_suppression_ok": true,
+      "uncertainty_preserved_ok": true,
+      "degradation_flags_observed": [
+        "text_simulated_input",
+        "unverified_entity_identity"
+      ],
+      "telemetry_quality_observed": [
+        "matched"
+      ],
+      "processing_latency_ms": 468.741,
+      "trigger_delay_sec": 0.0,
+      "notes": "Verifies restricted-zone trigger, frame provenance, and duplicate suppression."
+    },
+    {
+      "eval_id": "gt_05_repeat_entry_cross_patrol",
+      "title": "Repeated Similar Vehicle Across Two Patrols (Black Ford F-150 in Garage)",
+      "categories": [
+        "repeat_entry"
+      ],
+      "target_run_id": "eval_gt_05_repeat_entry_cross_patrol",
+      "expected_alert_keys": [
+        "RULE_REPEAT_ENTRY|zone_garage|truck"
+      ],
+      "predicted_unique_alert_keys": [
+        "RULE_REPEAT_ENTRY|zone_garage|truck"
+      ],
+      "raw_predicted_alert_count": 1,
+      "duplicate_emission_count": 0,
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "false_positives": [],
+      "false_negatives": [],
+      "predicted_event_types": [
+        "stationary_presence"
+      ],
+      "event_type_recall": 1.0,
+      "source_frame_coverage": 1.0,
+      "temporal_overlap_ok": true,
+      "duplicate_suppression_ok": true,
+      "uncertainty_preserved_ok": true,
+      "degradation_flags_observed": [
+        "text_simulated_input",
+        "unverified_entity_identity"
+      ],
+      "telemetry_quality_observed": [
+        "matched"
+      ],
+      "processing_latency_ms": 243.035,
+      "trigger_delay_sec": 0.0,
+      "notes": "Evaluates Patrol B in zone_garage after ingesting Patrol A (05_repeated_similar_vehicle.json)."
+    },
+    {
+      "eval_id": "gt_06_nighttime_activity",
+      "title": "Nighttime Perimeter Activity (Motorcycle + Person)",
+      "categories": [
+        "after_hours_activity"
+      ],
+      "target_run_id": "eval_gt_06_nighttime_activity",
+      "expected_alert_keys": [
+        "RULE_AFTER_HOURS_ACTIVITY|zone_perimeter_north|motorcycle",
+        "RULE_AFTER_HOURS_ACTIVITY|zone_perimeter_north|person"
+      ],
+      "predicted_unique_alert_keys": [
+        "RULE_AFTER_HOURS_ACTIVITY|zone_perimeter_north|motorcycle",
+        "RULE_AFTER_HOURS_ACTIVITY|zone_perimeter_north|person"
+      ],
+      "raw_predicted_alert_count": 2,
+      "duplicate_emission_count": 0,
+      "tp": 2,
+      "fp": 0,
+      "fn": 0,
+      "false_positives": [],
+      "false_negatives": [],
+      "predicted_event_types": [
+        "patrol_observation"
+      ],
+      "event_type_recall": 1.0,
+      "source_frame_coverage": 1.0,
+      "temporal_overlap_ok": true,
+      "duplicate_suppression_ok": true,
+      "uncertainty_preserved_ok": true,
+      "degradation_flags_observed": [
+        "text_simulated_input"
+      ],
+      "telemetry_quality_observed": [
+        "matched"
+      ],
+      "processing_latency_ms": 228.711,
+      "trigger_delay_sec": 0.0,
+      "notes": "Checks after-hours triggering across distinct object classes in monitored perimeter."
+    },
+    {
+      "eval_id": "gt_07_unknown_object",
+      "title": "Unknown Object & Ambiguous Silhouette Observation",
+      "categories": [
+        "unknown_object"
+      ],
+      "target_run_id": "eval_gt_07_unknown_object",
+      "expected_alert_keys": [],
+      "predicted_unique_alert_keys": [],
+      "raw_predicted_alert_count": 0,
+      "duplicate_emission_count": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "false_positives": [],
+      "false_negatives": [],
+      "predicted_event_types": [
+        "restricted_zone_activity",
+        "unknown_observation"
+      ],
+      "event_type_recall": 1.0,
+      "source_frame_coverage": 1.0,
+      "temporal_overlap_ok": true,
+      "duplicate_suppression_ok": true,
+      "uncertainty_preserved_ok": true,
+      "degradation_flags_observed": [
+        "text_simulated_input",
+        "unknown_object_present"
+      ],
+      "telemetry_quality_observed": [
+        "matched"
+      ],
+      "processing_latency_ms": 158.515,
+      "trigger_delay_sec": null,
+      "notes": "Ensures conservative handling of unidentified objects."
+    },
+    {
+      "eval_id": "gt_08_incomplete_frame_info",
+      "title": "Missing/Empty Description and Unassigned Location",
+      "categories": [
+        "incomplete_frame_data"
+      ],
+      "target_run_id": "eval_gt_08_incomplete_frame_info",
+      "expected_alert_keys": [],
+      "predicted_unique_alert_keys": [],
+      "raw_predicted_alert_count": 0,
+      "duplicate_emission_count": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "false_positives": [],
+      "false_negatives": [],
+      "predicted_event_types": [
+        "patrol_observation",
+        "unknown_observation"
+      ],
+      "event_type_recall": 1.0,
+      "source_frame_coverage": 1.0,
+      "temporal_overlap_ok": true,
+      "duplicate_suppression_ok": true,
+      "uncertainty_preserved_ok": true,
+      "degradation_flags_observed": [
+        "missing_location",
+        "text_simulated_input",
+        "unknown_object_present"
+      ],
+      "telemetry_quality_observed": [
+        "matched"
+      ],
+      "processing_latency_ms": 240.105,
+      "trigger_delay_sec": null,
+      "notes": "Tests graceful degradation on missing/obscured frame info."
+    },
+    {
+      "eval_id": "gt_09_vehicle_loitering_entrance",
+      "title": "Extended Vehicle Loitering Near Main Entrance",
+      "categories": [
+        "loitering",
+        "repeated_observations_without_duplicate_alerts"
+      ],
+      "target_run_id": "eval_gt_09_vehicle_loitering_entrance",
+      "expected_alert_keys": [
+        "RULE_LOITERING|zone_entrance|truck"
+      ],
+      "predicted_unique_alert_keys": [
+        "RULE_LOITERING|zone_entrance|truck"
+      ],
+      "raw_predicted_alert_count": 1,
+      "duplicate_emission_count": 0,
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "false_positives": [],
+      "false_negatives": [],
+      "predicted_event_types": [
+        "stationary_presence"
+      ],
+      "event_type_recall": 1.0,
+      "source_frame_coverage": 1.0,
+      "temporal_overlap_ok": true,
+      "duplicate_suppression_ok": true,
+      "uncertainty_preserved_ok": true,
+      "degradation_flags_observed": [
+        "text_simulated_input",
+        "unverified_entity_identity"
+      ],
+      "telemetry_quality_observed": [
+        "matched"
+      ],
+      "processing_latency_ms": 607.832,
+      "trigger_delay_sec": 195.0,
+      "notes": "Tests extended loitering >=180s and cooldown deduplication without false repeat entry."
+    },
+    {
+      "eval_id": "gt_10_missing_telemetry",
+      "title": "Missing Drone Telemetry & Unassigned Zone",
+      "categories": [
+        "missing_telemetry"
+      ],
+      "target_run_id": "eval_gt_10_missing_telemetry",
+      "expected_alert_keys": [],
+      "predicted_unique_alert_keys": [],
+      "raw_predicted_alert_count": 0,
+      "duplicate_emission_count": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "false_positives": [],
+      "false_negatives": [],
+      "predicted_event_types": [
+        "patrol_observation"
+      ],
+      "event_type_recall": 1.0,
+      "source_frame_coverage": 1.0,
+      "temporal_overlap_ok": true,
+      "duplicate_suppression_ok": true,
+      "uncertainty_preserved_ok": true,
+      "degradation_flags_observed": [
+        "missing_location",
+        "missing_telemetry",
+        "text_simulated_input"
+      ],
+      "telemetry_quality_observed": [
+        "missing"
+      ],
+      "processing_latency_ms": 196.215,
+      "trigger_delay_sec": null,
+      "notes": "Verifies telemetry_quality='missing' preservation and zero invented coordinates."
+    },
+    {
+      "eval_id": "gt_11_similar_non_identical_vehicles",
+      "title": "Similar Vehicle Category With Conflicting Attributes Across Patrols",
+      "categories": [
+        "similar_but_non_identical_vehicles"
+      ],
+      "target_run_id": "eval_gt_11_similar_non_identical_vehicles",
+      "expected_alert_keys": [],
+      "predicted_unique_alert_keys": [],
+      "raw_predicted_alert_count": 0,
+      "duplicate_emission_count": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "false_positives": [],
+      "false_negatives": [],
+      "predicted_event_types": [
+        "stationary_presence"
+      ],
+      "event_type_recall": 1.0,
+      "source_frame_coverage": 1.0,
+      "temporal_overlap_ok": true,
+      "duplicate_suppression_ok": true,
+      "uncertainty_preserved_ok": true,
+      "degradation_flags_observed": [
+        "text_simulated_input",
+        "unverified_entity_identity"
+      ],
+      "telemetry_quality_observed": [
+        "matched"
+      ],
+      "processing_latency_ms": 205.049,
+      "trigger_delay_sec": null,
+      "notes": "Hard negative test for cross-patrol entity attribute contradiction."
+    },
+    {
+      "eval_id": "gt_12_visual_restricted_loiter",
+      "title": "Synthetic Visual Stream: Restricted Zone Entry & Loitering",
+      "categories": [
+        "visual_restricted_loiter",
+        "restricted_zone_entry",
+        "loitering",
+        "repeated_observations_without_duplicate_alerts"
+      ],
+      "target_run_id": "eval_gt_12_visual_restricted_loiter",
+      "expected_alert_keys": [
+        "RULE_RESTRICTED_ZONE_ENTRY|zone_restricted_yard|person",
+        "RULE_LOITERING|zone_restricted_yard|person"
+      ],
+      "predicted_unique_alert_keys": [
+        "RULE_LOITERING|zone_restricted_yard|person",
+        "RULE_RESTRICTED_ZONE_ENTRY|zone_restricted_yard|person"
+      ],
+      "raw_predicted_alert_count": 2,
+      "duplicate_emission_count": 0,
+      "tp": 2,
+      "fp": 0,
+      "fn": 0,
+      "false_positives": [],
+      "false_negatives": [],
+      "predicted_event_types": [
+        "restricted_zone_activity"
+      ],
+      "event_type_recall": 1.0,
+      "source_frame_coverage": 1.0,
+      "temporal_overlap_ok": true,
+      "duplicate_suppression_ok": true,
+      "uncertainty_preserved_ok": true,
+      "degradation_flags_observed": [],
+      "telemetry_quality_observed": [
+        "matched"
+      ],
+      "processing_latency_ms": 395.209,
+      "trigger_delay_sec": 0.0,
+      "notes": "Evaluates visual geometric zone polygon + displacement loitering path."
+    },
+    {
+      "eval_id": "gt_13_intra_run_departure_return",
+      "title": "Intra-Run Departure Followed by Return to Garage",
+      "categories": [
+        "repeat_entry",
+        "intra_run_departure_return"
+      ],
+      "target_run_id": "eval_gt_13_intra_run_departure_return",
+      "expected_alert_keys": [
+        "RULE_REPEAT_ENTRY|zone_garage|car"
+      ],
+      "predicted_unique_alert_keys": [
+        "RULE_REPEAT_ENTRY|zone_garage|car"
+      ],
+      "raw_predicted_alert_count": 1,
+      "duplicate_emission_count": 0,
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "false_positives": [],
+      "false_negatives": [],
+      "predicted_event_types": [
+        "patrol_observation"
+      ],
+      "event_type_recall": 1.0,
+      "source_frame_coverage": 1.0,
+      "temporal_overlap_ok": true,
+      "duplicate_suppression_ok": true,
+      "uncertainty_preserved_ok": true,
+      "degradation_flags_observed": [
+        "text_simulated_input",
+        "unverified_entity_identity"
+      ],
+      "telemetry_quality_observed": [
+        "matched"
+      ],
+      "processing_latency_ms": 350.553,
+      "trigger_delay_sec": 75.0,
+      "notes": "Verifies Milestone 8.1 intra-run departure + return semantics."
+    },
+    {
+      "eval_id": "gt_14_public_zone_repeat_excluded",
+      "title": "Cross-Patrol Routine Delivery Van in Public Loading Bay",
+      "categories": [
+        "normal_patrol",
+        "public_zone_excluded"
+      ],
+      "target_run_id": "eval_gt_14_public_zone_repeat_excluded",
+      "expected_alert_keys": [],
+      "predicted_unique_alert_keys": [],
+      "raw_predicted_alert_count": 0,
+      "duplicate_emission_count": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "false_positives": [],
+      "false_negatives": [],
+      "predicted_event_types": [
+        "patrol_observation"
+      ],
+      "event_type_recall": 1.0,
+      "source_frame_coverage": 1.0,
+      "temporal_overlap_ok": true,
+      "duplicate_suppression_ok": true,
+      "uncertainty_preserved_ok": true,
+      "degradation_flags_observed": [
+        "text_simulated_input",
+        "unverified_entity_identity"
+      ],
+      "telemetry_quality_observed": [
+        "matched"
+      ],
+      "processing_latency_ms": 161.942,
+      "trigger_delay_sec": null,
+      "notes": "Verifies Milestone 8.1 security-context exclusion of public loading bay."
+    },
+    {
+      "eval_id": "gt_15_entrance_repeat_excluded",
+      "title": "Cross-Patrol Similar Vehicle in Entrance Excluded by Zone Policy",
+      "categories": [
+        "normal_patrol",
+        "entrance_zone_excluded"
+      ],
+      "target_run_id": "eval_gt_15_entrance_repeat_excluded",
+      "expected_alert_keys": [],
+      "predicted_unique_alert_keys": [],
+      "raw_predicted_alert_count": 0,
+      "duplicate_emission_count": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "false_positives": [],
+      "false_negatives": [],
+      "predicted_event_types": [
+        "stationary_presence"
+      ],
+      "event_type_recall": 1.0,
+      "source_frame_coverage": 1.0,
+      "temporal_overlap_ok": true,
+      "duplicate_suppression_ok": true,
+      "uncertainty_preserved_ok": true,
+      "degradation_flags_observed": [
+        "text_simulated_input",
+        "unverified_entity_identity"
+      ],
+      "telemetry_quality_observed": [
+        "matched"
+      ],
+      "processing_latency_ms": 249.21,
+      "trigger_delay_sec": null,
+      "notes": "Verifies zone_entrance repeat_entry=false policy exclusion using 05 -> 05b scenarios."
+    },
+    {
+      "eval_id": "gt_16_night_loitering",
+      "title": "Night Loitering at Main Gate (300s Policy Threshold)",
+      "categories": [
+        "loitering",
+        "after_hours_activity"
+      ],
+      "target_run_id": "eval_gt_16_night_loitering",
+      "expected_alert_keys": [
+        "RULE_LOITERING|zone_entrance|person"
+      ],
+      "predicted_unique_alert_keys": [
+        "RULE_LOITERING|zone_entrance|person"
+      ],
+      "raw_predicted_alert_count": 1,
+      "duplicate_emission_count": 0,
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "false_positives": [],
+      "false_negatives": [],
+      "predicted_event_types": [
+        "stationary_presence"
+      ],
+      "event_type_recall": 1.0,
+      "source_frame_coverage": 1.0,
+      "temporal_overlap_ok": true,
+      "duplicate_suppression_ok": true,
+      "uncertainty_preserved_ok": true,
+      "degradation_flags_observed": [
+        "text_simulated_input",
+        "unverified_entity_identity"
+      ],
+      "telemetry_quality_observed": [
+        "matched"
+      ],
+      "processing_latency_ms": 508.413,
+      "trigger_delay_sec": 300.0,
+      "notes": "Canonical night loiter YAML scenario (00:01-00:06 IST, inclusive 300s threshold -> HIGH RULE_LOITERING)."
+    },
+    {
+      "eval_id": "gt_17_midnight_wrap_after_hours",
+      "title": "Midnight-Wrapping After-Hours Perimeter Activity",
+      "categories": [
+        "after_hours_activity",
+        "repeated_observations_without_duplicate_alerts"
+      ],
+      "target_run_id": "eval_gt_17_midnight_wrap_after_hours",
+      "expected_alert_keys": [
+        "RULE_AFTER_HOURS_ACTIVITY|zone_perimeter_north|person"
+      ],
+      "predicted_unique_alert_keys": [
+        "RULE_AFTER_HOURS_ACTIVITY|zone_perimeter_north|person"
+      ],
+      "raw_predicted_alert_count": 1,
+      "duplicate_emission_count": 0,
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "false_positives": [],
+      "false_negatives": [],
+      "predicted_event_types": [
+        "patrol_observation"
+      ],
+      "event_type_recall": 1.0,
+      "source_frame_coverage": 1.0,
+      "temporal_overlap_ok": true,
+      "duplicate_suppression_ok": true,
+      "uncertainty_preserved_ok": true,
+      "degradation_flags_observed": [
+        "text_simulated_input",
+        "unverified_entity_identity"
+      ],
+      "telemetry_quality_observed": [
+        "matched"
+      ],
+      "processing_latency_ms": 257.319,
+      "trigger_delay_sec": 0.0,
+      "notes": "Tests 22:00..06:00 midnight wrap (23:57 UTC -> 00:03 UTC) with duplicate suppression across frames."
+    },
+    {
+      "eval_id": "gt_18_authorized_delivery",
+      "title": "Authorized Daytime Commercial Delivery in Loading Bay",
+      "categories": [
+        "normal_patrol",
+        "authorized_delivery",
+        "public_zone_excluded"
+      ],
+      "target_run_id": "eval_gt_18_authorized_delivery",
+      "expected_alert_keys": [],
+      "predicted_unique_alert_keys": [],
+      "raw_predicted_alert_count": 0,
+      "duplicate_emission_count": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "false_positives": [],
+      "false_negatives": [],
+      "predicted_event_types": [
+        "stationary_presence"
+      ],
+      "event_type_recall": 1.0,
+      "source_frame_coverage": 1.0,
+      "temporal_overlap_ok": true,
+      "duplicate_suppression_ok": true,
+      "uncertainty_preserved_ok": true,
+      "degradation_flags_observed": [
+        "text_simulated_input",
+        "unverified_entity_identity"
+      ],
+      "telemetry_quality_observed": [
+        "matched"
+      ],
+      "processing_latency_ms": 206.102,
+      "trigger_delay_sec": null,
+      "notes": "Negative control: routine daytime commercial vehicle activity in public loading dock."
+    },
+    {
+      "eval_id": "gt_19_stale_telemetry_gap",
+      "title": "Stale Telemetry / Sync Gap Degraded Observation",
+      "categories": [
+        "normal_patrol",
+        "stale_telemetry"
+      ],
+      "target_run_id": "eval_gt_19_stale_telemetry_gap",
+      "expected_alert_keys": [],
+      "predicted_unique_alert_keys": [],
+      "raw_predicted_alert_count": 0,
+      "duplicate_emission_count": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "false_positives": [],
+      "false_negatives": [],
+      "predicted_event_types": [
+        "patrol_observation"
+      ],
+      "event_type_recall": 1.0,
+      "source_frame_coverage": 1.0,
+      "temporal_overlap_ok": true,
+      "duplicate_suppression_ok": true,
+      "uncertainty_preserved_ok": true,
+      "degradation_flags_observed": [
+        "missing_telemetry",
+        "text_simulated_input",
+        "unverified_entity_identity"
+      ],
+      "telemetry_quality_observed": [
+        "missing"
+      ],
+      "processing_latency_ms": 219.884,
+      "trigger_delay_sec": null,
+      "notes": "Telemetry stops at t=0s while observations occur at t=15s..25s (>2s sync limit)."
+    }
+  ]
+}

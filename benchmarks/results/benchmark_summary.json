@@ -1,0 +1,545 @@
+{
+  "generated_at": "2026-12-02T04:10:27.998680+00:00",
+  "random_seed": 42,
+  "setup_included_in_processing_time": false,
+  "environment": {
+    "os": "Windows-10-10.0.26300-SP0",
+    "machine": "AMD64",
+    "processor": "Intel64 Family 6 Model 154 Stepping 4, GenuineIntel",
+    "cpu_physical_cores": 10,
+    "cpu_logical_cores": 12,
+    "ram_total_gb": 15.68,
+    "python_version": "3.10.9",
+    "sqlite_version": "3.39.4"
+  },
+  "database_settings": {
+    "storage": "Temporary local SQLite database per workload",
+    "journal_mode": "wal",
+    "foreign_keys": 1,
+    "synchronous": 1,
+    "busy_timeout_ms": 5000,
+    "fts5_tokenizer": "porter unicode61"
+  },
+  "query_iterations": 25,
+  "workloads": [
+    {
+      "workload_frames": 1000,
+      "status": "completed",
+      "error": null,
+      "patrols_target": 2,
+      "patrols_ingested": 2,
+      "frames_ingested": 1000,
+      "telemetry_samples_count": 1000,
+      "observations_ingested": 1000,
+      "observations_correlated": 1000,
+      "events_count": 26,
+      "alerts_count": 14,
+      "db_file_size_mb": 2.094,
+      "setup_generation_sec": 0.2179,
+      "ingestion_time_sec": 14.8702,
+      "event_correlation_time_sec": 55.5293,
+      "alert_evaluation_time_sec": 7.3322,
+      "total_processing_time_sec": 77.7317,
+      "ingestion_frames_per_sec": 67.25,
+      "correlation_obs_per_sec": 15.91,
+      "end_to_end_frames_per_sec": 12.86,
+      "mean_alert_eval_per_event_ms": 7.332,
+      "rss_before_mb": 88.96,
+      "rss_after_mb": 116.02,
+      "rss_delta_mb": 27.07,
+      "tracemalloc_peak_mb": 19.99,
+      "fts5_search_latency": {
+        "samples": 25,
+        "mean_ms": 4.411,
+        "median_ms": 4.859,
+        "p95_ms": 5.924,
+        "min_ms": 2.684,
+        "max_ms": 6.484
+      },
+      "structured_query_latency": {
+        "samples": 25,
+        "mean_ms": 6.223,
+        "median_ms": 5.947,
+        "p95_ms": 7.601,
+        "min_ms": 5.072,
+        "max_ms": 12.658
+      },
+      "event_query_latency": {
+        "samples": 25,
+        "mean_ms": 9.956,
+        "median_ms": 9.482,
+        "p95_ms": 11.762,
+        "min_ms": 8.62,
+        "max_ms": 17.17
+      },
+      "analyst_retrieval_latency": {
+        "samples": 25,
+        "mean_ms": 59.086,
+        "median_ms": 75.904,
+        "p95_ms": 87.428,
+        "min_ms": 20.379,
+        "max_ms": 113.762
+      },
+      "analyst_end_to_end_latency": {
+        "samples": 10,
+        "mean_ms": 240.24,
+        "median_ms": 87.275,
+        "p95_ms": 505.264,
+        "min_ms": 52.838,
+        "max_ms": 505.264
+      }
+    },
+    {
+      "workload_frames": 10000,
+      "status": "completed",
+      "error": null,
+      "patrols_target": 20,
+      "patrols_ingested": 20,
+      "frames_ingested": 10000,
+      "telemetry_samples_count": 10000,
+      "observations_ingested": 10000,
+      "observations_correlated": 10000,
+      "events_count": 260,
+      "alerts_count": 140,
+      "db_file_size_mb": 18.734,
+      "setup_generation_sec": 1.4115,
+      "ingestion_time_sec": 108.2934,
+      "event_correlation_time_sec": 571.1865,
+      "alert_evaluation_time_sec": 65.4958,
+      "total_processing_time_sec": 744.9756,
+      "ingestion_frames_per_sec": 92.34,
+      "correlation_obs_per_sec": 15.71,
+      "end_to_end_frames_per_sec": 13.42,
+      "mean_alert_eval_per_event_ms": 6.55,
+      "rss_before_mb": 113.93,
+      "rss_after_mb": 522.56,
+      "rss_delta_mb": 408.63,
+      "tracemalloc_peak_mb": 383.2,
+      "fts5_search_latency": {
+        "samples": 25,
+        "mean_ms": 16.544,
+        "median_ms": 18.107,
+        "p95_ms": 27.765,
+        "min_ms": 6.876,
+        "max_ms": 54.361
+      },
+      "structured_query_latency": {
+        "samples": 25,
+        "mean_ms": 8.401,
+        "median_ms": 7.998,
+        "p95_ms": 11.032,
+        "min_ms": 6.5,
+        "max_ms": 15.155
+      },
+      "event_query_latency": {
+        "samples": 25,
+        "mean_ms": 20.827,
+        "median_ms": 19.597,
+        "p95_ms": 28.617,
+        "min_ms": 17.395,
+        "max_ms": 29.626
+      },
+      "analyst_retrieval_latency": {
+        "samples": 25,
+        "mean_ms": 92.43,
+        "median_ms": 116.611,
+        "p95_ms": 175.608,
+        "min_ms": 32.16,
+        "max_ms": 184.866
+      },
+      "analyst_end_to_end_latency": {
+        "samples": 10,
+        "mean_ms": 328.688,
+        "median_ms": 112.45,
+        "p95_ms": 731.168,
+        "min_ms": 68.593,
+        "max_ms": 731.168
+      }
+    },
+    {
+      "workload_frames": 100000,
+      "status": "partial_ingestion_budget",
+      "error": "Single-frame SQLite WAL ingestion reached 90s budget at 7,000/100,000 frames.",
+      "patrols_target": 200,
+      "patrols_ingested": 14,
+      "frames_ingested": 7000,
+      "telemetry_samples_count": 7000,
+      "observations_ingested": 7000,
+      "observations_correlated": 1440,
+      "events_count": 37,
+      "alerts_count": 20,
+      "db_file_size_mb": 8.75,
+      "setup_generation_sec": 17.6098,
+      "ingestion_time_sec": 91.3467,
+      "event_correlation_time_sec": 80.3502,
+      "alert_evaluation_time_sec": 10.3953,
+      "total_processing_time_sec": 182.0923,
+      "ingestion_frames_per_sec": 76.63,
+      "correlation_obs_per_sec": 15.87,
+      "end_to_end_frames_per_sec": 7.91,
+      "mean_alert_eval_per_event_ms": 7.219,
+      "rss_before_mb": 397.97,
+      "rss_after_mb": 630.67,
+      "rss_delta_mb": 232.7,
+      "tracemalloc_peak_mb": 495.99,
+      "fts5_search_latency": {
+        "samples": 25,
+        "mean_ms": 13.425,
+        "median_ms": 13.907,
+        "p95_ms": 22.325,
+        "min_ms": 6.392,
+        "max_ms": 31.926
+      },
+      "structured_query_latency": {
+        "samples": 25,
+        "mean_ms": 8.699,
+        "median_ms": 7.668,
+        "p95_ms": 14.557,
+        "min_ms": 6.145,
+        "max_ms": 16.19
+      },
+      "event_query_latency": {
+        "samples": 25,
+        "mean_ms": 17.809,
+        "median_ms": 15.406,
+        "p95_ms": 31.929,
+        "min_ms": 11.655,
+        "max_ms": 36.195
+      },
+      "analyst_retrieval_latency": {
+        "samples": 25,
+        "mean_ms": 98.18,
+        "median_ms": 115.803,
+        "p95_ms": 189.886,
+        "min_ms": 28.337,
+        "max_ms": 225.383
+      },
+      "analyst_end_to_end_latency": {
+        "samples": 10,
+        "mean_ms": 408.968,
+        "median_ms": 198.776,
+        "p95_ms": 940.61,
+        "min_ms": 69.455,
+        "max_ms": 940.61
+      }
+    }
+  ],
+  "query_scaling": [
+    {
+      "scale_frames": 1000,
+      "setup_mode": "bulk_transaction_seeded_query_benchmark",
+      "observations_indexed": 1000,
+      "events_indexed": 100,
+      "db_file_size_mb": 1.828,
+      "bulk_seed_time_sec": 0.0656,
+      "fts5_search_latency": {
+        "samples": 30,
+        "mean_ms": 5.28,
+        "median_ms": 4.752,
+        "p95_ms": 8.477,
+        "min_ms": 2.829,
+        "max_ms": 10.721
+      },
+      "structured_query_latency": {
+        "samples": 30,
+        "mean_ms": 6.013,
+        "median_ms": 5.955,
+        "p95_ms": 9.089,
+        "min_ms": 3.935,
+        "max_ms": 9.654
+      },
+      "event_query_latency": {
+        "samples": 30,
+        "mean_ms": 17.647,
+        "median_ms": 16.024,
+        "p95_ms": 30.964,
+        "min_ms": 12.793,
+        "max_ms": 33.317
+      },
+      "analyst_retrieval_latency": {
+        "samples": 30,
+        "mean_ms": 95.363,
+        "median_ms": 100.128,
+        "p95_ms": 171.519,
+        "min_ms": 36.929,
+        "max_ms": 250.216
+      }
+    },
+    {
+      "scale_frames": 10000,
+      "setup_mode": "bulk_transaction_seeded_query_benchmark",
+      "observations_indexed": 10000,
+      "events_indexed": 1000,
+      "db_file_size_mb": 16.219,
+      "bulk_seed_time_sec": 0.6436,
+      "fts5_search_latency": {
+        "samples": 30,
+        "mean_ms": 13.87,
+        "median_ms": 16.104,
+        "p95_ms": 26.141,
+        "min_ms": 4.63,
+        "max_ms": 26.856
+      },
+      "structured_query_latency": {
+        "samples": 30,
+        "mean_ms": 5.331,
+        "median_ms": 4.99,
+        "p95_ms": 7.045,
+        "min_ms": 4.107,
+        "max_ms": 10.411
+      },
+      "event_query_latency": {
+        "samples": 30,
+        "mean_ms": 16.697,
+        "median_ms": 16.525,
+        "p95_ms": 19.589,
+        "min_ms": 13.785,
+        "max_ms": 20.797
+      },
+      "analyst_retrieval_latency": {
+        "samples": 30,
+        "mean_ms": 93.774,
+        "median_ms": 109.278,
+        "p95_ms": 172.008,
+        "min_ms": 40.753,
+        "max_ms": 190.551
+      }
+    },
+    {
+      "scale_frames": 100000,
+      "setup_mode": "bulk_transaction_seeded_query_benchmark",
+      "observations_indexed": 100000,
+      "events_indexed": 10000,
+      "db_file_size_mb": 161.75,
+      "bulk_seed_time_sec": 6.8893,
+      "fts5_search_latency": {
+        "samples": 30,
+        "mean_ms": 96.844,
+        "median_ms": 122.853,
+        "p95_ms": 154.069,
+        "min_ms": 18.556,
+        "max_ms": 356.933
+      },
+      "structured_query_latency": {
+        "samples": 30,
+        "mean_ms": 6.646,
+        "median_ms": 5.98,
+        "p95_ms": 9.898,
+        "min_ms": 4.469,
+        "max_ms": 15.966
+      },
+      "event_query_latency": {
+        "samples": 30,
+        "mean_ms": 42.634,
+        "median_ms": 34.916,
+        "p95_ms": 64.513,
+        "min_ms": 28.933,
+        "max_ms": 178.0
+      },
+      "analyst_retrieval_latency": {
+        "samples": 30,
+        "mean_ms": 180.898,
+        "median_ms": 214.01,
+        "p95_ms": 336.313,
+        "min_ms": 66.263,
+        "max_ms": 377.788
+      }
+    }
+  ],
+  "wal_concurrency": {
+    "scale_frames": 1000,
+    "journal_mode": "wal",
+    "foreign_keys": 1,
+    "synchronous": 1,
+    "busy_timeout_ms": 5000,
+    "duration_sec": 3.061,
+    "reader_threads": 4,
+    "writer_ops_completed": 56,
+    "reader_ops_completed": 596,
+    "lock_errors_count": 0,
+    "unexpected_errors": [],
+    "peak_wal_size_kb": 3951.05,
+    "checkpoint_pages_log": 0,
+    "checkpoint_pages_checkpointed": 0,
+    "checkpoint_latency_ms": 0.155,
+    "writer_latency": {
+      "samples": 56,
+      "mean_ms": 53.312,
+      "median_ms": 52.588,
+      "p95_ms": 80.502,
+      "min_ms": 21.85,
+      "max_ms": 96.018
+    },
+    "reader_latency": {
+      "samples": 596,
+      "mean_ms": 20.378,
+      "median_ms": 18.817,
+      "p95_ms": 46.824,
+      "min_ms": 1.181,
+      "max_ms": 75.826
+    }
+  },
+  "api_endpoints": [
+    {
+      "endpoint": "/health",
+      "method": "GET",
+      "scale_frames": 10000,
+      "iterations": 15,
+      "status_200_count": 15,
+      "error_count": 0,
+      "latency": {
+        "samples": 15,
+        "mean_ms": 26.795,
+        "median_ms": 26.33,
+        "p95_ms": 33.97,
+        "min_ms": 22.854,
+        "max_ms": 33.97
+      }
+    },
+    {
+      "endpoint": "/api/dashboard/summary",
+      "method": "GET",
+      "scale_frames": 10000,
+      "iterations": 15,
+      "status_200_count": 15,
+      "error_count": 0,
+      "latency": {
+        "samples": 15,
+        "mean_ms": 110.835,
+        "median_ms": 110.18,
+        "p95_ms": 144.446,
+        "min_ms": 92.983,
+        "max_ms": 144.446
+      }
+    },
+    {
+      "endpoint": "/api/patrols?limit=50",
+      "method": "GET",
+      "scale_frames": 10000,
+      "iterations": 15,
+      "status_200_count": 15,
+      "error_count": 0,
+      "latency": {
+        "samples": 15,
+        "mean_ms": 5.489,
+        "median_ms": 5.446,
+        "p95_ms": 7.465,
+        "min_ms": 4.236,
+        "max_ms": 7.465
+      }
+    },
+    {
+      "endpoint": "/api/patrols/{run_id}",
+      "method": "GET",
+      "scale_frames": 10000,
+      "iterations": 15,
+      "status_200_count": 15,
+      "error_count": 0,
+      "latency": {
+        "samples": 15,
+        "mean_ms": 58.165,
+        "median_ms": 52.093,
+        "p95_ms": 138.539,
+        "min_ms": 49.485,
+        "max_ms": 138.539
+      }
+    },
+    {
+      "endpoint": "/api/patrols/{run_id}/frames",
+      "method": "GET",
+      "scale_frames": 10000,
+      "iterations": 15,
+      "status_200_count": 15,
+      "error_count": 0,
+      "latency": {
+        "samples": 15,
+        "mean_ms": 57.65,
+        "median_ms": 41.19,
+        "p95_ms": 198.203,
+        "min_ms": 38.524,
+        "max_ms": 198.203
+      }
+    },
+    {
+      "endpoint": "/api/patrols/{run_id}/observations?q=hoodie&limit=50",
+      "method": "GET",
+      "scale_frames": 10000,
+      "iterations": 15,
+      "status_200_count": 15,
+      "error_count": 0,
+      "latency": {
+        "samples": 15,
+        "mean_ms": 11.509,
+        "median_ms": 11.027,
+        "p95_ms": 20.264,
+        "min_ms": 8.996,
+        "max_ms": 20.264
+      }
+    },
+    {
+      "endpoint": "/api/patrols/{run_id}/events?limit=100",
+      "method": "GET",
+      "scale_frames": 10000,
+      "iterations": 15,
+      "status_200_count": 15,
+      "error_count": 0,
+      "latency": {
+        "samples": 15,
+        "mean_ms": 16.114,
+        "median_ms": 15.534,
+        "p95_ms": 21.135,
+        "min_ms": 14.073,
+        "max_ms": 21.135
+      }
+    },
+    {
+      "endpoint": "/api/patrols/{run_id}/alerts?limit=100",
+      "method": "GET",
+      "scale_frames": 10000,
+      "iterations": 15,
+      "status_200_count": 15,
+      "error_count": 0,
+      "latency": {
+        "samples": 15,
+        "mean_ms": 9.115,
+        "median_ms": 9.131,
+        "p95_ms": 10.609,
+        "min_ms": 7.173,
+        "max_ms": 10.609
+      }
+    },
+    {
+      "endpoint": "/api/analyst/ask",
+      "method": "POST",
+      "scale_frames": 10000,
+      "iterations": 10,
+      "status_200_count": 10,
+      "error_count": 0,
+      "latency": {
+        "samples": 10,
+        "mean_ms": 254.909,
+        "median_ms": 251.501,
+        "p95_ms": 296.414,
+        "min_ms": 243.218,
+        "max_ms": 296.414
+      }
+    }
+  ],
+  "api_concurrency": {
+    "scale_frames": 10000,
+    "concurrent_workers": 4,
+    "total_requests": 60,
+    "status_200_count": 60,
+    "error_count": 0,
+    "duration_sec": 2.3114,
+    "throughput_req_per_sec": 25.96,
+    "latency": {
+      "samples": 60,
+      "mean_ms": 151.937,
+      "median_ms": 20.615,
+      "p95_ms": 696.657,
+      "min_ms": 5.529,
+      "max_ms": 795.644
+    }
+  }
+}

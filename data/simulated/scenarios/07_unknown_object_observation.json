@@ -1,0 +1,21 @@
+{
+  "scenario_id": "sim_07_unknown_object",
+  "title": "Unknown Object Observation",
+  "category": "unknown_object",
+  "description": "Ambiguous silhouette and unidentified object detected near the perimeter.",
+  "fps_simulated": 0.5,
+  "frames": [
+    {
+      "frame_index": 0,
+      "timestamp_sec": 0.0,
+      "zone_id": "zone_perimeter_north",
+      "description": "Unidentified object stationary near the north perimeter fence."
+    },
+    {
+      "frame_index": 1,
+      "timestamp_sec": 2.0,
+      "zone_id": "zone_restricted_yard",
+      "description": "Ambiguous silhouette moving slowly near the restricted area at dusk."
+    }
+  ]
+}

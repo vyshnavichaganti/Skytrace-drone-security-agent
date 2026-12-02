@@ -1,0 +1,52 @@
+scenario_id: sim_03_normal_day
+title: Normal Daytime Patrol (Authorized Guard & Delivery Van, IST)
+category: normal_patrol
+description: >
+  Routine daytime patrol showing an authorized security guard at the main entrance and
+  a scheduled delivery van arriving and departing the loading bay with zero alerts.
+  Includes internally consistent simulated telemetry samples (not real flight logs).
+fps_simulated: 0.5
+telemetry_samples:
+  - timestamp_sec: 0.0
+    lat: 12.9716000
+    lon: 77.5946000
+    alt_m: 30.0
+    heading_deg: 85.0
+    speed_mps: 3.5
+    battery_pct: 96.0
+    camera_zone_hint: zone_entrance
+    data_origin: simulated_telemetry
+  - timestamp_sec: 120.0
+    lat: 12.9718000
+    lon: 77.5949500
+    alt_m: 27.5
+    heading_deg: 92.0
+    speed_mps: 2.4
+    battery_pct: 93.6
+    camera_zone_hint: zone_loading_bay
+    data_origin: simulated_telemetry
+  - timestamp_sec: 240.0
+    lat: 12.9718150
+    lon: 77.5949900
+    alt_m: 27.0
+    heading_deg: 105.0
+    speed_mps: 1.9
+    battery_pct: 91.2
+    camera_zone_hint: zone_loading_bay
+    data_origin: simulated_telemetry
+frames:
+  - frame_index: 0
+    timestamp_sec: 0.0
+    wall_ts_utc: "2026-12-01T10:00:00+05:30"
+    zone_id: zone_entrance
+    description: "Authorized guard wearing a high-visibility vest patrolling near the main entrance during morning shift."
+  - frame_index: 1
+    timestamp_sec: 120.0
+    wall_ts_utc: "2026-12-01T10:02:00+05:30"
+    zone_id: zone_loading_bay
+    description: "White Ford Transit delivery van unloading supplies at the loading bay."
+  - frame_index: 2
+    timestamp_sec: 240.0
+    wall_ts_utc: "2026-12-01T10:04:00+05:30"
+    zone_id: zone_loading_bay
+    description: "White Ford Transit delivery van leaving the loading bay."

@@ -1,0 +1,1005 @@
+{
+  "dataset_version": "1.0",
+  "description": "SKYTRACE Milestone 9 labelled evaluation dataset covering normal patrol, restricted-zone entry, loitering, after-hours activity, repeat entry, unknown objects, missing telemetry, incomplete frame data, duplicate suppression, similar non-identical vehicles, and synthetic visual-mode observations.",
+  "identity_policy": "Ground truth never treats cross-patrol similarity matches as confirmed physical identity (is_identity_verified remains False).",
+  "scenarios": [
+    {
+      "eval_id": "gt_01_normal_daytime",
+      "title": "Normal Daytime Patrol",
+      "categories": [
+        "normal_patrol"
+      ],
+      "scenario_file": "01_normal_daytime_patrol.json",
+      "prior_scenario_files": [],
+      "inline_frames": [],
+      "prior_inline_frames": [],
+      "include_telemetry": true,
+      "stale_telemetry_gap": false,
+      "expected_event_types": [
+        "patrol_observation"
+      ],
+      "expected_alerts": [],
+      "expected_source_frame_indices": [
+        0,
+        1,
+        2
+      ],
+      "expected_non_alert_conditions": [
+        "Routine daytime workers at main entrance and loading bay must trigger zero alerts.",
+        "Daytime keyword must not trigger RULE_AFTER_HOURS_ACTIVITY."
+      ],
+      "uncertainty_conditions": [
+        "text_simulated_input",
+        "No confirmed physical identity across separate workers in frames 0 and 2."
+      ],
+      "require_unverified_entity_flag": false,
+      "notes": "Baseline normal daytime sweep verifying zero false alarms."
+    },
+    {
+      "eval_id": "gt_02_vehicle_transit",
+      "title": "Vehicle Entering and Leaving Monitored Entrance",
+      "categories": [
+        "normal_patrol"
+      ],
+      "scenario_file": "02_vehicle_entering_leaving.json",
+      "prior_scenario_files": [],
+      "inline_frames": [],
+      "prior_inline_frames": [],
+      "include_telemetry": true,
+      "stale_telemetry_gap": false,
+      "expected_event_types": [
+        "patrol_observation"
+      ],
+      "expected_alerts": [],
+      "expected_source_frame_indices": [
+        0,
+        1,
+        2
+      ],
+      "expected_non_alert_conditions": [
+        "Short 4-second vehicle transit across monitored entrance must not trigger RULE_LOITERING.",
+        "Daytime keyword must not trigger RULE_AFTER_HOURS_ACTIVITY."
+      ],
+      "uncertainty_conditions": [
+        "text_simulated_input"
+      ],
+      "require_unverified_entity_flag": false,
+      "notes": "Normal brief transit of a Silver Toyota Camry through zone_entrance."
+    },
+    {
+      "eval_id": "gt_03_vehicle_short_stay",
+      "title": "Vehicle Remaining Briefly Near Entrance (Sub-Threshold Dwell)",
+      "categories": [
+        "normal_patrol"
+      ],
+      "scenario_file": "03_vehicle_remaining_entrance.json",
+      "prior_scenario_files": [],
+      "inline_frames": [],
+      "prior_inline_frames": [],
+      "include_telemetry": true,
+      "stale_telemetry_gap": false,
+      "expected_event_types": [
+        "stationary_presence",
+        "patrol_observation"
+      ],
+      "expected_alerts": [],
+      "expected_source_frame_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "expected_non_alert_conditions": [
+        "20s stationary entrance stay is below 180s loitering threshold and must not trigger RULE_LOITERING.",
+        "Missing wall clock with no night indicator must not trigger RULE_AFTER_HOURS_ACTIVITY."
+      ],
+      "uncertainty_conditions": [
+        "text_simulated_input"
+      ],
+      "require_unverified_entity_flag": false,
+      "notes": "Negative loitering control scenario."
+    },
+    {
+      "eval_id": "gt_04_restricted_zone_entry",
+      "title": "Person Approaching Restricted Server Yard",
+      "categories": [
+        "restricted_zone_entry",
+        "repeated_observations_without_duplicate_alerts"
+      ],
+      "scenario_file": "04_person_approaching_restricted.json",
+      "prior_scenario_files": [],
+      "inline_frames": [],
+      "prior_inline_frames": [],
+      "include_telemetry": true,
+      "stale_telemetry_gap": false,
+      "expected_event_types": [
+        "restricted_zone_activity"
+      ],
+      "expected_alerts": [
+        {
+          "rule_id": "RULE_RESTRICTED_ZONE_ENTRY",
+          "zone_id": "zone_restricted_yard",
+          "severity": "high",
+          "expected_object_class": "person",
+          "expected_frame_indices": [
+            0,
+            1,
+            2
+          ],
+          "expect_duplicate_suppression": true,
+          "min_suppressed_duplicates": 2
+        }
+      ],
+      "expected_source_frame_indices": [
+        0,
+        1,
+        2
+      ],
+      "expected_non_alert_conditions": [
+        "12s restricted-area dwell is below 180s and must not trigger RULE_LOITERING.",
+        "Three consecutive observations of the same restricted entry must yield one alert plus cooldown suppression."
+      ],
+      "uncertainty_conditions": [
+        "text_simulated_input",
+        "Person description provides clothing hint (dark hoodie) without biometric or confirmed identity."
+      ],
+      "require_unverified_entity_flag": false,
+      "notes": "Verifies restricted-zone trigger, frame provenance, and duplicate suppression."
+    },
+    {
+      "eval_id": "gt_05_repeat_entry_cross_patrol",
+      "title": "Repeated Similar Vehicle Across Two Patrols (Black Ford F-150 in Garage)",
+      "categories": [
+        "repeat_entry"
+      ],
+      "scenario_file": null,
+      "prior_scenario_files": [
+        "05_repeated_similar_vehicle.json"
+      ],
+      "inline_frames": [
+        {
+          "frame_index": 0,
+          "timestamp_sec": 0.0,
+          "wall_ts_utc": "2026-12-01T14:00:00Z",
+          "zone_id": "zone_garage",
+          "description": "Daytime: Black Ford F-150 pickup truck parked in the garage.",
+          "source_mode": "text",
+          "object_label": null,
+          "bbox": null,
+          "confidence": null,
+          "tracker_id": null
+        },
+        {
+          "frame_index": 1,
+          "timestamp_sec": 4.0,
+          "wall_ts_utc": "2026-12-01T14:00:04Z",
+          "zone_id": "zone_garage",
+          "description": "Daytime: Black pickup truck idling in the garage.",
+          "source_mode": "text",
+          "object_label": null,
+          "bbox": null,
+          "confidence": null,
+          "tracker_id": null
+        }
+      ],
+      "prior_inline_frames": [],
+      "include_telemetry": true,
+      "stale_telemetry_gap": false,
+      "expected_event_types": [
+        "stationary_presence"
+      ],
+      "expected_alerts": [
+        {
+          "rule_id": "RULE_REPEAT_ENTRY",
+          "zone_id": "zone_garage",
+          "severity": "medium",
+          "expected_object_class": "truck",
+          "expected_frame_indices": [
+            0,
+            1
+          ],
+          "expect_duplicate_suppression": false,
+          "min_suppressed_duplicates": 0
+        }
+      ],
+      "expected_source_frame_indices": [
+        0,
+        1
+      ],
+      "expected_non_alert_conditions": [
+        "4s dwell in Patrol B must not trigger RULE_LOITERING.",
+        "Must never report confirmed physical vehicle identity across patrols."
+      ],
+      "uncertainty_conditions": [
+        "text_simulated_input",
+        "unverified_entity_identity",
+        "Cross-patrol match is candidate historical similarity only (is_identity_verified=False)."
+      ],
+      "require_unverified_entity_flag": true,
+      "notes": "Evaluates Patrol B in zone_garage after ingesting Patrol A (05_repeated_similar_vehicle.json)."
+    },
+    {
+      "eval_id": "gt_06_nighttime_activity",
+      "title": "Nighttime Perimeter Activity (Motorcycle + Person)",
+      "categories": [
+        "after_hours_activity"
+      ],
+      "scenario_file": "06_nighttime_activity.json",
+      "prior_scenario_files": [],
+      "inline_frames": [],
+      "prior_inline_frames": [],
+      "include_telemetry": true,
+      "stale_telemetry_gap": false,
+      "expected_event_types": [
+        "patrol_observation"
+      ],
+      "expected_alerts": [
+        {
+          "rule_id": "RULE_AFTER_HOURS_ACTIVITY",
+          "zone_id": "zone_perimeter_north",
+          "severity": "high",
+          "expected_object_class": "motorcycle",
+          "expected_frame_indices": [
+            0
+          ],
+          "expect_duplicate_suppression": false,
+          "min_suppressed_duplicates": 0
+        },
+        {
+          "rule_id": "RULE_AFTER_HOURS_ACTIVITY",
+          "zone_id": "zone_perimeter_north",
+          "severity": "high",
+          "expected_object_class": "person",
+          "expected_frame_indices": [
+            1
+          ],
+          "expect_duplicate_suppression": false,
+          "min_suppressed_duplicates": 0
+        }
+      ],
+      "expected_source_frame_indices": [
+        0,
+        1
+      ],
+      "expected_non_alert_conditions": [
+        "Monitored perimeter is not a restricted zone and must not trigger RULE_RESTRICTED_ZONE_ENTRY."
+      ],
+      "uncertainty_conditions": [
+        "text_simulated_input",
+        "Nighttime lighting inferred from explicit text ('Nighttime', 'darkness') without UTC wall clock."
+      ],
+      "require_unverified_entity_flag": false,
+      "notes": "Checks after-hours triggering across distinct object classes in monitored perimeter."
+    },
+    {
+      "eval_id": "gt_07_unknown_object",
+      "title": "Unknown Object & Ambiguous Silhouette Observation",
+      "categories": [
+        "unknown_object"
+      ],
+      "scenario_file": "07_unknown_object_observation.json",
+      "prior_scenario_files": [],
+      "inline_frames": [],
+      "prior_inline_frames": [],
+      "include_telemetry": true,
+      "stale_telemetry_gap": false,
+      "expected_event_types": [
+        "unknown_observation"
+      ],
+      "expected_alerts": [],
+      "expected_source_frame_indices": [
+        0,
+        1
+      ],
+      "expected_non_alert_conditions": [
+        "Unknown object near restricted zone must not trigger high-certainty intrusion alerts.",
+        "Ambiguous 'dusk' silhouette must not trigger confirmed after-hours alert."
+      ],
+      "uncertainty_conditions": [
+        "unknown_object_present",
+        "degraded evidence quality expected"
+      ],
+      "require_unverified_entity_flag": false,
+      "notes": "Ensures conservative handling of unidentified objects."
+    },
+    {
+      "eval_id": "gt_08_incomplete_frame_info",
+      "title": "Missing/Empty Description and Unassigned Location",
+      "categories": [
+        "incomplete_frame_data"
+      ],
+      "scenario_file": "08_incomplete_frame_info.json",
+      "prior_scenario_files": [],
+      "inline_frames": [],
+      "prior_inline_frames": [],
+      "include_telemetry": true,
+      "stale_telemetry_gap": false,
+      "expected_event_types": [
+        "unknown_observation",
+        "patrol_observation"
+      ],
+      "expected_alerts": [],
+      "expected_source_frame_indices": [
+        0,
+        1,
+        2
+      ],
+      "expected_non_alert_conditions": [
+        "Empty text, missing zone_id, and glare-obscured unclear shape must not invent locations or emit alerts."
+      ],
+      "uncertainty_conditions": [
+        "missing_location",
+        "unknown_object_present",
+        "degraded evidence quality expected"
+      ],
+      "require_unverified_entity_flag": false,
+      "notes": "Tests graceful degradation on missing/obscured frame info."
+    },
+    {
+      "eval_id": "gt_09_vehicle_loitering_entrance",
+      "title": "Extended Vehicle Loitering Near Main Entrance",
+      "categories": [
+        "loitering",
+        "repeated_observations_without_duplicate_alerts"
+      ],
+      "scenario_file": "09_vehicle_loitering_entrance.json",
+      "prior_scenario_files": [],
+      "inline_frames": [],
+      "prior_inline_frames": [],
+      "include_telemetry": true,
+      "stale_telemetry_gap": false,
+      "expected_event_types": [
+        "stationary_presence"
+      ],
+      "expected_alerts": [
+        {
+          "rule_id": "RULE_LOITERING",
+          "zone_id": "zone_entrance",
+          "severity": "medium",
+          "expected_object_class": "truck",
+          "expected_frame_indices": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "expect_duplicate_suppression": true,
+          "min_suppressed_duplicates": 1
+        }
+      ],
+      "expected_source_frame_indices": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "expected_non_alert_conditions": [
+        "Same truck dwelling continuously in one patrol must emit a single RULE_LOITERING alert and suppress t=220s duplicate.",
+        "Daytime 10:00 UTC patrol must not trigger RULE_AFTER_HOURS_ACTIVITY.",
+        "Continuous slow-FPS stationary dwell within a single patrol is not true cross-patrol repeat entry."
+      ],
+      "uncertainty_conditions": [
+        "text_simulated_input",
+        "Continuous slow-FPS stationary dwell requires departure evidence before increment of visit_count."
+      ],
+      "require_unverified_entity_flag": false,
+      "notes": "Tests extended loitering >=180s and cooldown deduplication without false repeat entry."
+    },
+    {
+      "eval_id": "gt_10_missing_telemetry",
+      "title": "Missing Drone Telemetry & Unassigned Zone",
+      "categories": [
+        "missing_telemetry"
+      ],
+      "scenario_file": null,
+      "prior_scenario_files": [],
+      "inline_frames": [
+        {
+          "frame_index": 0,
+          "timestamp_sec": 0.0,
+          "wall_ts_utc": null,
+          "zone_id": "zone_entrance",
+          "description": "Daytime: Person walking past the main entrance.",
+          "source_mode": "text",
+          "object_label": null,
+          "bbox": null,
+          "confidence": null,
+          "tracker_id": null
+        },
+        {
+          "frame_index": 1,
+          "timestamp_sec": 10.0,
+          "wall_ts_utc": null,
+          "zone_id": null,
+          "description": "Vehicle passing outside fence with no GPS telemetry lock.",
+          "source_mode": "text",
+          "object_label": null,
+          "bbox": null,
+          "confidence": null,
+          "tracker_id": null
+        }
+      ],
+      "prior_inline_frames": [],
+      "include_telemetry": false,
+      "stale_telemetry_gap": false,
+      "expected_event_types": [
+        "patrol_observation"
+      ],
+      "expected_alerts": [],
+      "expected_source_frame_indices": [
+        0,
+        1
+      ],
+      "expected_non_alert_conditions": [
+        "Missing telemetry must not cause invented coordinates or false restricted-zone alerts."
+      ],
+      "uncertainty_conditions": [
+        "missing_telemetry",
+        "missing_location"
+      ],
+      "require_unverified_entity_flag": false,
+      "notes": "Verifies telemetry_quality='missing' preservation and zero invented coordinates."
+    },
+    {
+      "eval_id": "gt_11_similar_non_identical_vehicles",
+      "title": "Similar Vehicle Category With Conflicting Attributes Across Patrols",
+      "categories": [
+        "similar_but_non_identical_vehicles"
+      ],
+      "scenario_file": null,
+      "prior_scenario_files": [
+        "05_repeated_similar_vehicle.json"
+      ],
+      "inline_frames": [
+        {
+          "frame_index": 0,
+          "timestamp_sec": 0.0,
+          "wall_ts_utc": null,
+          "zone_id": "zone_entrance",
+          "description": "Daytime: White Ford F-150 pickup truck parked near the main entrance.",
+          "source_mode": "text",
+          "object_label": null,
+          "bbox": null,
+          "confidence": null,
+          "tracker_id": null
+        },
+        {
+          "frame_index": 1,
+          "timestamp_sec": 4.0,
+          "wall_ts_utc": null,
+          "zone_id": "zone_entrance",
+          "description": "Daytime: White Ford F-150 pickup truck departing the main entrance.",
+          "source_mode": "text",
+          "object_label": null,
+          "bbox": null,
+          "confidence": null,
+          "tracker_id": null
+        }
+      ],
+      "prior_inline_frames": [],
+      "include_telemetry": true,
+      "stale_telemetry_gap": false,
+      "expected_event_types": [
+        "stationary_presence"
+      ],
+      "expected_alerts": [],
+      "expected_source_frame_indices": [
+        0,
+        1
+      ],
+      "expected_non_alert_conditions": [
+        "Black Ford F-150 in Patrol A vs White Ford F-150 in Patrol B share make/model but conflict in color; must NOT trigger RULE_REPEAT_ENTRY."
+      ],
+      "uncertainty_conditions": [
+        "text_simulated_input",
+        "Conflicting color attribute blocks erroneous cross-patrol entity linking."
+      ],
+      "require_unverified_entity_flag": false,
+      "notes": "Hard negative test for cross-patrol entity attribute contradiction."
+    },
+    {
+      "eval_id": "gt_12_visual_restricted_loiter",
+      "title": "Synthetic Visual Stream: Restricted Zone Entry & Loitering",
+      "categories": [
+        "visual_restricted_loiter",
+        "restricted_zone_entry",
+        "loitering",
+        "repeated_observations_without_duplicate_alerts"
+      ],
+      "scenario_file": null,
+      "prior_scenario_files": [],
+      "inline_frames": [
+        {
+          "frame_index": 0,
+          "timestamp_sec": 0.0,
+          "wall_ts_utc": "2026-12-01T14:00:00Z",
+          "zone_id": null,
+          "description": "Visual track 7 person inside restricted yard bbox",
+          "source_mode": "visual_synthetic",
+          "object_label": "person",
+          "bbox": [
+            0.12,
+            0.22,
+            0.22,
+            0.52
+          ],
+          "confidence": 0.91,
+          "tracker_id": 7
+        },
+        {
+          "frame_index": 1,
+          "timestamp_sec": 95.0,
+          "wall_ts_utc": "2026-12-01T14:01:35Z",
+          "zone_id": null,
+          "description": "Visual track 7 person stationary inside restricted yard bbox",
+          "source_mode": "visual_synthetic",
+          "object_label": "person",
+          "bbox": [
+            0.13,
+            0.22,
+            0.23,
+            0.52
+          ],
+          "confidence": 0.89,
+          "tracker_id": 7
+        },
+        {
+          "frame_index": 2,
+          "timestamp_sec": 190.0,
+          "wall_ts_utc": "2026-12-01T14:03:10Z",
+          "zone_id": null,
+          "description": "Visual track 7 person dwelling >=180s inside restricted yard bbox",
+          "source_mode": "visual_synthetic",
+          "object_label": "person",
+          "bbox": [
+            0.12,
+            0.23,
+            0.22,
+            0.53
+          ],
+          "confidence": 0.92,
+          "tracker_id": 7
+        }
+      ],
+      "prior_inline_frames": [],
+      "include_telemetry": true,
+      "stale_telemetry_gap": false,
+      "expected_event_types": [
+        "restricted_zone_activity"
+      ],
+      "expected_alerts": [
+        {
+          "rule_id": "RULE_RESTRICTED_ZONE_ENTRY",
+          "zone_id": "zone_restricted_yard",
+          "severity": "high",
+          "expected_object_class": "person",
+          "expected_frame_indices": [
+            0
+          ],
+          "expect_duplicate_suppression": true,
+          "min_suppressed_duplicates": 1
+        },
+        {
+          "rule_id": "RULE_LOITERING",
+          "zone_id": "zone_restricted_yard",
+          "severity": "medium",
+          "expected_object_class": "person",
+          "expected_frame_indices": [
+            0,
+            1,
+            2
+          ],
+          "expect_duplicate_suppression": false,
+          "min_suppressed_duplicates": 0
+        }
+      ],
+      "expected_source_frame_indices": [
+        0,
+        1,
+        2
+      ],
+      "expected_non_alert_conditions": [
+        "14:00 UTC patrol must not trigger RULE_AFTER_HOURS_ACTIVITY.",
+        "High-confidence visual track emits RULE_RESTRICTED_ZONE_ENTRY once and RULE_LOITERING once."
+      ],
+      "uncertainty_conditions": [
+        "Synthetic geometric bounding box inputs (no real YOLO inference claimed)."
+      ],
+      "require_unverified_entity_flag": false,
+      "notes": "Evaluates visual geometric zone polygon + displacement loitering path."
+    },
+    {
+      "eval_id": "gt_13_intra_run_departure_return",
+      "title": "Intra-Run Departure Followed by Return to Garage",
+      "categories": [
+        "repeat_entry",
+        "intra_run_departure_return"
+      ],
+      "scenario_file": null,
+      "prior_scenario_files": [],
+      "inline_frames": [
+        {
+          "frame_index": 0,
+          "timestamp_sec": 0.0,
+          "wall_ts_utc": "2026-12-01T11:00:00Z",
+          "zone_id": "zone_garage",
+          "description": "Daytime: Silver Honda Civic sedan entering the garage.",
+          "source_mode": "text",
+          "object_label": null,
+          "bbox": null,
+          "confidence": null,
+          "tracker_id": null
+        },
+        {
+          "frame_index": 1,
+          "timestamp_sec": 10.0,
+          "wall_ts_utc": "2026-12-01T11:00:10Z",
+          "zone_id": "zone_garage",
+          "description": "Daytime: Silver Honda Civic sedan leaving the garage.",
+          "source_mode": "text",
+          "object_label": null,
+          "bbox": null,
+          "confidence": null,
+          "tracker_id": null
+        },
+        {
+          "frame_index": 2,
+          "timestamp_sec": 75.0,
+          "wall_ts_utc": "2026-12-01T11:01:15Z",
+          "zone_id": "zone_garage",
+          "description": "Daytime: Silver Honda Civic sedan approaching the garage.",
+          "source_mode": "text",
+          "object_label": null,
+          "bbox": null,
+          "confidence": null,
+          "tracker_id": null
+        }
+      ],
+      "prior_inline_frames": [],
+      "include_telemetry": true,
+      "stale_telemetry_gap": false,
+      "expected_event_types": [
+        "patrol_observation"
+      ],
+      "expected_alerts": [
+        {
+          "rule_id": "RULE_REPEAT_ENTRY",
+          "zone_id": "zone_garage",
+          "severity": "medium",
+          "expected_object_class": "car",
+          "expected_frame_indices": [
+            0,
+            1,
+            2
+          ],
+          "expect_duplicate_suppression": false,
+          "min_suppressed_duplicates": 0
+        }
+      ],
+      "expected_source_frame_indices": [
+        0,
+        1,
+        2
+      ],
+      "expected_non_alert_conditions": [
+        "75s total span is below 180s loitering threshold.",
+        "Requires genuine departure evidence ('leaving') before counting second visit."
+      ],
+      "uncertainty_conditions": [
+        "text_simulated_input",
+        "unverified_entity_identity"
+      ],
+      "require_unverified_entity_flag": true,
+      "notes": "Verifies Milestone 8.1 intra-run departure + return semantics."
+    },
+    {
+      "eval_id": "gt_14_public_zone_repeat_excluded",
+      "title": "Cross-Patrol Routine Delivery Van in Public Loading Bay",
+      "categories": [
+        "normal_patrol",
+        "public_zone_excluded"
+      ],
+      "scenario_file": null,
+      "prior_scenario_files": [],
+      "inline_frames": [
+        {
+          "frame_index": 0,
+          "timestamp_sec": 0.0,
+          "wall_ts_utc": "2026-12-01T13:00:00Z",
+          "zone_id": "zone_loading_bay",
+          "description": "Daytime: White delivery van parked at the loading bay.",
+          "source_mode": "text",
+          "object_label": null,
+          "bbox": null,
+          "confidence": null,
+          "tracker_id": null
+        }
+      ],
+      "prior_inline_frames": [
+        {
+          "frame_index": 0,
+          "timestamp_sec": 0.0,
+          "wall_ts_utc": "2026-12-01T09:00:00Z",
+          "zone_id": "zone_loading_bay",
+          "description": "Daytime: White delivery van parked at the loading bay.",
+          "source_mode": "text",
+          "object_label": null,
+          "bbox": null,
+          "confidence": null,
+          "tracker_id": null
+        }
+      ],
+      "include_telemetry": true,
+      "stale_telemetry_gap": false,
+      "expected_event_types": [
+        "patrol_observation"
+      ],
+      "expected_alerts": [],
+      "expected_source_frame_indices": [
+        0
+      ],
+      "expected_non_alert_conditions": [
+        "zone_loading_bay has restriction_level='public' and is excluded from RULE_REPEAT_ENTRY."
+      ],
+      "uncertainty_conditions": [
+        "text_simulated_input"
+      ],
+      "require_unverified_entity_flag": false,
+      "notes": "Verifies Milestone 8.1 security-context exclusion of public loading bay."
+    },
+    {
+      "eval_id": "gt_15_entrance_repeat_excluded",
+      "title": "Cross-Patrol Similar Vehicle in Entrance Excluded by Zone Policy",
+      "categories": [
+        "normal_patrol",
+        "entrance_zone_excluded"
+      ],
+      "scenario_file": "05b_repeated_similar_vehicle_followup.json",
+      "prior_scenario_files": [
+        "05_repeated_similar_vehicle.json"
+      ],
+      "inline_frames": [],
+      "prior_inline_frames": [],
+      "include_telemetry": true,
+      "stale_telemetry_gap": false,
+      "expected_event_types": [
+        "stationary_presence"
+      ],
+      "expected_alerts": [],
+      "expected_source_frame_indices": [
+        0,
+        1
+      ],
+      "expected_non_alert_conditions": [
+        "zone_entrance policy sets repeat_entry=false and must not emit RULE_REPEAT_ENTRY."
+      ],
+      "uncertainty_conditions": [
+        "text_simulated_input",
+        "unverified_entity_identity"
+      ],
+      "require_unverified_entity_flag": true,
+      "notes": "Verifies zone_entrance repeat_entry=false policy exclusion using 05 -> 05b scenarios."
+    },
+    {
+      "eval_id": "gt_16_night_loitering",
+      "title": "Night Loitering at Main Gate (300s Policy Threshold)",
+      "categories": [
+        "loitering",
+        "after_hours_activity"
+      ],
+      "scenario_file": "01_night_loiter.yaml",
+      "prior_scenario_files": [],
+      "inline_frames": [],
+      "prior_inline_frames": [],
+      "include_telemetry": true,
+      "stale_telemetry_gap": false,
+      "expected_event_types": [
+        "stationary_presence"
+      ],
+      "expected_alerts": [
+        {
+          "rule_id": "RULE_LOITERING",
+          "zone_id": "zone_entrance",
+          "severity": "high",
+          "expected_object_class": "person",
+          "expected_frame_indices": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "expect_duplicate_suppression": false,
+          "min_suppressed_duplicates": 0
+        }
+      ],
+      "expected_source_frame_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "expected_non_alert_conditions": [],
+      "uncertainty_conditions": [
+        "text_simulated_input",
+        "unverified_entity_identity"
+      ],
+      "require_unverified_entity_flag": false,
+      "notes": "Canonical night loiter YAML scenario (00:01-00:06 IST, inclusive 300s threshold -> HIGH RULE_LOITERING)."
+    },
+    {
+      "eval_id": "gt_17_midnight_wrap_after_hours",
+      "title": "Midnight-Wrapping After-Hours Perimeter Activity",
+      "categories": [
+        "after_hours_activity",
+        "repeated_observations_without_duplicate_alerts"
+      ],
+      "scenario_file": null,
+      "prior_scenario_files": [],
+      "inline_frames": [
+        {
+          "frame_index": 0,
+          "timestamp_sec": 0.0,
+          "wall_ts_utc": "2026-03-01T23:59:40Z",
+          "zone_id": "zone_perimeter_north",
+          "description": "Frame 1: Person walking along north perimeter fence.",
+          "source_mode": "text",
+          "object_label": null,
+          "bbox": null,
+          "confidence": null,
+          "tracker_id": null
+        },
+        {
+          "frame_index": 1,
+          "timestamp_sec": 35.0,
+          "wall_ts_utc": "2026-03-02T00:00:15Z",
+          "zone_id": "zone_perimeter_north",
+          "description": "Frame 2: Person continues walking along north perimeter fence.",
+          "source_mode": "text",
+          "object_label": null,
+          "bbox": null,
+          "confidence": null,
+          "tracker_id": null
+        }
+      ],
+      "prior_inline_frames": [],
+      "include_telemetry": true,
+      "stale_telemetry_gap": false,
+      "expected_event_types": [
+        "patrol_observation"
+      ],
+      "expected_alerts": [
+        {
+          "rule_id": "RULE_AFTER_HOURS_ACTIVITY",
+          "zone_id": "zone_perimeter_north",
+          "severity": "high",
+          "expected_object_class": "person",
+          "expected_frame_indices": [
+            0,
+            1
+          ],
+          "expect_duplicate_suppression": true,
+          "min_suppressed_duplicates": 1
+        }
+      ],
+      "expected_source_frame_indices": [
+        0,
+        1
+      ],
+      "expected_non_alert_conditions": [],
+      "uncertainty_conditions": [],
+      "require_unverified_entity_flag": false,
+      "notes": "Tests 22:00..06:00 midnight wrap (23:57 UTC -> 00:03 UTC) with duplicate suppression across frames."
+    },
+    {
+      "eval_id": "gt_18_authorized_delivery",
+      "title": "Authorized Daytime Commercial Delivery in Loading Bay",
+      "categories": [
+        "normal_patrol",
+        "authorized_delivery",
+        "public_zone_excluded"
+      ],
+      "scenario_file": null,
+      "prior_scenario_files": [],
+      "inline_frames": [
+        {
+          "frame_index": 0,
+          "timestamp_sec": 0.0,
+          "wall_ts_utc": "2026-03-02T10:30:00Z",
+          "zone_id": "zone_loading_bay",
+          "description": "Frame 1: White commercial box truck entering loading bay for scheduled delivery.",
+          "source_mode": "text",
+          "object_label": null,
+          "bbox": null,
+          "confidence": null,
+          "tracker_id": null
+        },
+        {
+          "frame_index": 1,
+          "timestamp_sec": 10.0,
+          "wall_ts_utc": "2026-03-02T10:30:10Z",
+          "zone_id": "zone_loading_bay",
+          "description": "Frame 2: White box truck stopped briefly at loading bay.",
+          "source_mode": "text",
+          "object_label": null,
+          "bbox": null,
+          "confidence": null,
+          "tracker_id": null
+        }
+      ],
+      "prior_inline_frames": [],
+      "include_telemetry": true,
+      "stale_telemetry_gap": false,
+      "expected_event_types": [
+        "stationary_presence"
+      ],
+      "expected_alerts": [],
+      "expected_source_frame_indices": [
+        0,
+        1
+      ],
+      "expected_non_alert_conditions": [
+        "Daytime commercial delivery in public zone_loading_bay must emit zero alerts."
+      ],
+      "uncertainty_conditions": [],
+      "require_unverified_entity_flag": false,
+      "notes": "Negative control: routine daytime commercial vehicle activity in public loading dock."
+    },
+    {
+      "eval_id": "gt_19_stale_telemetry_gap",
+      "title": "Stale Telemetry / Sync Gap Degraded Observation",
+      "categories": [
+        "normal_patrol",
+        "stale_telemetry"
+      ],
+      "scenario_file": null,
+      "prior_scenario_files": [],
+      "inline_frames": [
+        {
+          "frame_index": 0,
+          "timestamp_sec": 15.0,
+          "wall_ts_utc": "2026-03-02T11:00:15Z",
+          "zone_id": "zone_entrance",
+          "description": "Frame 1: Silver sedan driving past entrance while telemetry is stale.",
+          "source_mode": "text",
+          "object_label": null,
+          "bbox": null,
+          "confidence": null,
+          "tracker_id": null
+        },
+        {
+          "frame_index": 1,
+          "timestamp_sec": 25.0,
+          "wall_ts_utc": "2026-03-02T11:00:25Z",
+          "zone_id": "zone_entrance",
+          "description": "Frame 2: Silver sedan leaving entrance.",
+          "source_mode": "text",
+          "object_label": null,
+          "bbox": null,
+          "confidence": null,
+          "tracker_id": null
+        }
+      ],
+      "prior_inline_frames": [],
+      "include_telemetry": true,
+      "stale_telemetry_gap": true,
+      "expected_event_types": [
+        "patrol_observation"
+      ],
+      "expected_alerts": [],
+      "expected_source_frame_indices": [
+        0,
+        1
+      ],
+      "expected_non_alert_conditions": [
+        "Stale telemetry beyond max_sync_delta_sec preserves telemetry degradation without false alerts."
+      ],
+      "uncertainty_conditions": [
+        "missing_or_stale_telemetry"
+      ],
+      "require_unverified_entity_flag": false,
+      "notes": "Telemetry stops at t=0s while observations occur at t=15s..25s (>2s sync limit)."
+    }
+  ]
+}

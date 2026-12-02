@@ -1,0 +1,1175 @@
+{
+  "deterministic_visual_demo": {
+    "mode": "deterministic_offline_visual_demo",
+    "requires_model_download": false,
+    "requires_api_key": false,
+    "detector_model": "deterministic_cv_stub",
+    "tracking_mode": "simple_iou",
+    "frames_processed": 10,
+    "detections_count": 10,
+    "tracks_count": 1,
+    "track_continuity_scores": [
+      1.0
+    ],
+    "vlm_fallback_count": 3,
+    "observations_count": 10,
+    "events_count": 1,
+    "alerts_count": 0,
+    "sample_annotated_frames": [
+      "C:\\Users\\vyshn\\SKYTRACE\\benchmarks\\results\\perception_samples\\det_stub_f000000.jpg",
+      "C:\\Users\\vyshn\\SKYTRACE\\benchmarks\\results\\perception_samples\\det_stub_f000005.jpg",
+      "C:\\Users\\vyshn\\SKYTRACE\\benchmarks\\results\\perception_samples\\det_stub_f000009.jpg"
+    ],
+    "runtime_sec": 1.1058
+  },
+  "real_perception_audit": {
+    "executed_at": "2026-12-01T19:42:09.053891+00:00",
+    "environment": {
+      "ultralytics": "8.4.137",
+      "opencv_python": "4.10.0.84",
+      "torch": "2.13.0",
+      "google_genai": "1.68.0",
+      "yolo_weights": "yolov8n.pt",
+      "weights_exists_locally": true,
+      "gemini_api_key_configured": false
+    },
+    "video_path": "C:\\Users\\vyshn\\SKYTRACE\\data\\videos\\vtest_25s.avi",
+    "video_exists": true,
+    "yolo_status": "validated",
+    "gemini_vision_status": "not_validated_missing_credentials",
+    "runtime_sec": 9.671,
+    "pipeline_metrics": {
+      "frames_read": 250,
+      "frames_indexed": 15,
+      "dropped_frames": 0,
+      "telemetry_samples_count": 0,
+      "matched_telemetry_frames": 0,
+      "interpolated_telemetry_frames": 0,
+      "missing_telemetry_frames": 15,
+      "detector_model": "yolov8n.pt",
+      "tracking_mode": "native_or_hybrid",
+      "detections_count": 51,
+      "high_conf_detections": 51,
+      "low_conf_detections": 0,
+      "tracks_count": 9,
+      "vlm_keyframes_selected": 6,
+      "vlm_ok_count": 0,
+      "vlm_fallback_count": 6,
+      "observations_count": 51
+    },
+    "frames_processed": 15,
+    "detections_total": 51,
+    "high_conf_detections": 51,
+    "low_conf_detections": 0,
+    "tracks": [
+      {
+        "tracker_id": 1,
+        "class_name": "person",
+        "first_ts_sec": 0.0,
+        "last_ts_sec": 0.0,
+        "frame_count": 1,
+        "gap_count": 0,
+        "continuity_score": 1.0
+      },
+      {
+        "tracker_id": 2,
+        "class_name": "person",
+        "first_ts_sec": 0.0,
+        "last_ts_sec": 21.7,
+        "frame_count": 6,
+        "gap_count": 3,
+        "continuity_score": 0.4286
+      },
+      {
+        "tracker_id": 3,
+        "class_name": "person",
+        "first_ts_sec": 0.0,
+        "last_ts_sec": 20.0,
+        "frame_count": 3,
+        "gap_count": 2,
+        "continuity_score": 0.2308
+      },
+      {
+        "tracker_id": 4,
+        "class_name": "truck",
+        "first_ts_sec": 0.0,
+        "last_ts_sec": 23.4,
+        "frame_count": 15,
+        "gap_count": 0,
+        "continuity_score": 1.0
+      },
+      {
+        "tracker_id": 5,
+        "class_name": "car",
+        "first_ts_sec": 0.0,
+        "last_ts_sec": 23.4,
+        "frame_count": 15,
+        "gap_count": 0,
+        "continuity_score": 1.0
+      },
+      {
+        "tracker_id": 15,
+        "class_name": "person",
+        "first_ts_sec": 5.0,
+        "last_ts_sec": 15.0,
+        "frame_count": 7,
+        "gap_count": 0,
+        "continuity_score": 1.0
+      },
+      {
+        "tracker_id": 22,
+        "class_name": "person",
+        "first_ts_sec": 8.4,
+        "last_ts_sec": 8.4,
+        "frame_count": 1,
+        "gap_count": 0,
+        "continuity_score": 1.0
+      },
+      {
+        "tracker_id": 69,
+        "class_name": "person",
+        "first_ts_sec": 20.0,
+        "last_ts_sec": 21.7,
+        "frame_count": 2,
+        "gap_count": 0,
+        "continuity_score": 1.0
+      },
+      {
+        "tracker_id": 70,
+        "class_name": "person",
+        "first_ts_sec": 20.0,
+        "last_ts_sec": 20.0,
+        "frame_count": 1,
+        "gap_count": 0,
+        "continuity_score": 1.0
+      }
+    ],
+    "sample_annotated_frames": [
+      {
+        "frame_id": "run_real_audit_f000000",
+        "frame_index": 0,
+        "timestamp_sec": 0.0,
+        "annotated_path": "benchmarks/results/perception_samples/vtest_f000000_annotated.jpg",
+        "detections_count": 5
+      },
+      {
+        "frame_id": "run_real_audit_f000050",
+        "frame_index": 50,
+        "timestamp_sec": 5.0,
+        "annotated_path": "benchmarks/results/perception_samples/vtest_f000050_annotated.jpg",
+        "detections_count": 3
+      },
+      {
+        "frame_id": "run_real_audit_f000117",
+        "frame_index": 117,
+        "timestamp_sec": 11.7,
+        "annotated_path": "benchmarks/results/perception_samples/vtest_f000117_annotated.jpg",
+        "detections_count": 3
+      },
+      {
+        "frame_id": "run_real_audit_f000184",
+        "frame_index": 184,
+        "timestamp_sec": 18.4,
+        "annotated_path": "benchmarks/results/perception_samples/vtest_f000184_annotated.jpg",
+        "detections_count": 3
+      },
+      {
+        "frame_id": "run_real_audit_f000234",
+        "frame_index": 234,
+        "timestamp_sec": 23.4,
+        "annotated_path": "benchmarks/results/perception_samples/vtest_f000234_annotated.jpg",
+        "detections_count": 2
+      }
+    ],
+    "detections": [
+      {
+        "frame_index": 0,
+        "timestamp_sec": 0.0,
+        "wall_ts_utc": "2026-06-15T10:00:00+00:00",
+        "class_name": "person",
+        "confidence": 0.8411,
+        "confidence_tier": "high",
+        "tracker_id": 1,
+        "bbox": [
+          0.330037,
+          0.380499,
+          0.367409,
+          0.53622
+        ]
+      },
+      {
+        "frame_index": 0,
+        "timestamp_sec": 0.0,
+        "wall_ts_utc": "2026-06-15T10:00:00+00:00",
+        "class_name": "person",
+        "confidence": 0.839,
+        "confidence_tier": "high",
+        "tracker_id": 2,
+        "bbox": [
+          0.834096,
+          0.417381,
+          0.890487,
+          0.560408
+        ]
+      },
+      {
+        "frame_index": 0,
+        "timestamp_sec": 0.0,
+        "wall_ts_utc": "2026-06-15T10:00:00+00:00",
+        "class_name": "person",
+        "confidence": 0.7963,
+        "confidence_tier": "high",
+        "tracker_id": 3,
+        "bbox": [
+          0.649891,
+          0.272707,
+          0.690001,
+          0.402149
+        ]
+      },
+      {
+        "frame_index": 0,
+        "timestamp_sec": 0.0,
+        "wall_ts_utc": "2026-06-15T10:00:00+00:00",
+        "class_name": "truck",
+        "confidence": 0.7004,
+        "confidence_tier": "high",
+        "tracker_id": 4,
+        "bbox": [
+          0.849269,
+          0.076198,
+          0.939775,
+          0.173237
+        ]
+      },
+      {
+        "frame_index": 0,
+        "timestamp_sec": 0.0,
+        "wall_ts_utc": "2026-06-15T10:00:00+00:00",
+        "class_name": "car",
+        "confidence": 0.621,
+        "confidence_tier": "high",
+        "tracker_id": 5,
+        "bbox": [
+          0.955999,
+          0.087394,
+          0.999428,
+          0.164786
+        ]
+      },
+      {
+        "frame_index": 17,
+        "timestamp_sec": 1.7,
+        "wall_ts_utc": "2026-06-15T10:00:01.700000+00:00",
+        "class_name": "truck",
+        "confidence": 0.6634,
+        "confidence_tier": "high",
+        "tracker_id": 4,
+        "bbox": [
+          0.849278,
+          0.077059,
+          0.940276,
+          0.174618
+        ]
+      },
+      {
+        "frame_index": 17,
+        "timestamp_sec": 1.7,
+        "wall_ts_utc": "2026-06-15T10:00:01.700000+00:00",
+        "class_name": "car",
+        "confidence": 0.6917,
+        "confidence_tier": "high",
+        "tracker_id": 5,
+        "bbox": [
+          0.956134,
+          0.087047,
+          0.999203,
+          0.163778
+        ]
+      },
+      {
+        "frame_index": 34,
+        "timestamp_sec": 3.4,
+        "wall_ts_utc": "2026-06-15T10:00:03.400000+00:00",
+        "class_name": "truck",
+        "confidence": 0.684,
+        "confidence_tier": "high",
+        "tracker_id": 4,
+        "bbox": [
+          0.849723,
+          0.076487,
+          0.940448,
+          0.173706
+        ]
+      },
+      {
+        "frame_index": 34,
+        "timestamp_sec": 3.4,
+        "wall_ts_utc": "2026-06-15T10:00:03.400000+00:00",
+        "class_name": "car",
+        "confidence": 0.6956,
+        "confidence_tier": "high",
+        "tracker_id": 5,
+        "bbox": [
+          0.956106,
+          0.086902,
+          0.999266,
+          0.163782
+        ]
+      },
+      {
+        "frame_index": 34,
+        "timestamp_sec": 3.4,
+        "wall_ts_utc": "2026-06-15T10:00:03.400000+00:00",
+        "class_name": "person",
+        "confidence": 0.7297,
+        "confidence_tier": "high",
+        "tracker_id": 2,
+        "bbox": [
+          0.823182,
+          0.421288,
+          0.88564,
+          0.58145
+        ]
+      },
+      {
+        "frame_index": 50,
+        "timestamp_sec": 5.0,
+        "wall_ts_utc": "2026-06-15T10:00:05+00:00",
+        "class_name": "truck",
+        "confidence": 0.672,
+        "confidence_tier": "high",
+        "tracker_id": 4,
+        "bbox": [
+          0.849855,
+          0.076304,
+          0.94036,
+          0.173239
+        ]
+      },
+      {
+        "frame_index": 50,
+        "timestamp_sec": 5.0,
+        "wall_ts_utc": "2026-06-15T10:00:05+00:00",
+        "class_name": "car",
+        "confidence": 0.6915,
+        "confidence_tier": "high",
+        "tracker_id": 5,
+        "bbox": [
+          0.956254,
+          0.08707,
+          0.99918,
+          0.16349
+        ]
+      },
+      {
+        "frame_index": 50,
+        "timestamp_sec": 5.0,
+        "wall_ts_utc": "2026-06-15T10:00:05+00:00",
+        "class_name": "person",
+        "confidence": 0.8565,
+        "confidence_tier": "high",
+        "tracker_id": 15,
+        "bbox": [
+          0.489792,
+          0.310508,
+          0.518648,
+          0.446849
+        ]
+      },
+      {
+        "frame_index": 67,
+        "timestamp_sec": 6.7,
+        "wall_ts_utc": "2026-06-15T10:00:06.700000+00:00",
+        "class_name": "truck",
+        "confidence": 0.6671,
+        "confidence_tier": "high",
+        "tracker_id": 4,
+        "bbox": [
+          0.849426,
+          0.077049,
+          0.940211,
+          0.174275
+        ]
+      },
+      {
+        "frame_index": 67,
+        "timestamp_sec": 6.7,
+        "wall_ts_utc": "2026-06-15T10:00:06.700000+00:00",
+        "class_name": "car",
+        "confidence": 0.7068,
+        "confidence_tier": "high",
+        "tracker_id": 5,
+        "bbox": [
+          0.95636,
+          0.087495,
+          0.99911,
+          0.163544
+        ]
+      },
+      {
+        "frame_index": 67,
+        "timestamp_sec": 6.7,
+        "wall_ts_utc": "2026-06-15T10:00:06.700000+00:00",
+        "class_name": "person",
+        "confidence": 0.7948,
+        "confidence_tier": "high",
+        "tracker_id": 15,
+        "bbox": [
+          0.4893,
+          0.312515,
+          0.518612,
+          0.450287
+        ]
+      },
+      {
+        "frame_index": 84,
+        "timestamp_sec": 8.4,
+        "wall_ts_utc": "2026-06-15T10:00:08.400000+00:00",
+        "class_name": "truck",
+        "confidence": 0.6515,
+        "confidence_tier": "high",
+        "tracker_id": 4,
+        "bbox": [
+          0.849732,
+          0.076399,
+          0.94035,
+          0.173379
+        ]
+      },
+      {
+        "frame_index": 84,
+        "timestamp_sec": 8.4,
+        "wall_ts_utc": "2026-06-15T10:00:08.400000+00:00",
+        "class_name": "car",
+        "confidence": 0.6933,
+        "confidence_tier": "high",
+        "tracker_id": 5,
+        "bbox": [
+          0.956283,
+          0.086912,
+          0.999181,
+          0.163198
+        ]
+      },
+      {
+        "frame_index": 84,
+        "timestamp_sec": 8.4,
+        "wall_ts_utc": "2026-06-15T10:00:08.400000+00:00",
+        "class_name": "person",
+        "confidence": 0.7716,
+        "confidence_tier": "high",
+        "tracker_id": 15,
+        "bbox": [
+          0.490029,
+          0.31055,
+          0.519965,
+          0.451196
+        ]
+      },
+      {
+        "frame_index": 84,
+        "timestamp_sec": 8.4,
+        "wall_ts_utc": "2026-06-15T10:00:08.400000+00:00",
+        "class_name": "person",
+        "confidence": 0.8814,
+        "confidence_tier": "high",
+        "tracker_id": 22,
+        "bbox": [
+          0.583614,
+          0.299707,
+          0.62412,
+          0.434568
+        ]
+      },
+      {
+        "frame_index": 100,
+        "timestamp_sec": 10.0,
+        "wall_ts_utc": "2026-06-15T10:00:10+00:00",
+        "class_name": "truck",
+        "confidence": 0.6603,
+        "confidence_tier": "high",
+        "tracker_id": 4,
+        "bbox": [
+          0.849427,
+          0.076571,
+          0.940744,
+          0.174296
+        ]
+      },
+      {
+        "frame_index": 100,
+        "timestamp_sec": 10.0,
+        "wall_ts_utc": "2026-06-15T10:00:10+00:00",
+        "class_name": "car",
+        "confidence": 0.7024,
+        "confidence_tier": "high",
+        "tracker_id": 5,
+        "bbox": [
+          0.956198,
+          0.087137,
+          0.999048,
+          0.163248
+        ]
+      },
+      {
+        "frame_index": 100,
+        "timestamp_sec": 10.0,
+        "wall_ts_utc": "2026-06-15T10:00:10+00:00",
+        "class_name": "person",
+        "confidence": 0.8382,
+        "confidence_tier": "high",
+        "tracker_id": 15,
+        "bbox": [
+          0.495185,
+          0.307818,
+          0.525262,
+          0.446566
+        ]
+      },
+      {
+        "frame_index": 100,
+        "timestamp_sec": 10.0,
+        "wall_ts_utc": "2026-06-15T10:00:10+00:00",
+        "class_name": "person",
+        "confidence": 0.8636,
+        "confidence_tier": "high",
+        "tracker_id": 3,
+        "bbox": [
+          0.640781,
+          0.25809,
+          0.67855,
+          0.381062
+        ]
+      },
+      {
+        "frame_index": 117,
+        "timestamp_sec": 11.7,
+        "wall_ts_utc": "2026-06-15T10:00:11.700000+00:00",
+        "class_name": "truck",
+        "confidence": 0.6154,
+        "confidence_tier": "high",
+        "tracker_id": 4,
+        "bbox": [
+          0.84946,
+          0.077128,
+          0.940598,
+          0.174645
+        ]
+      },
+      {
+        "frame_index": 117,
+        "timestamp_sec": 11.7,
+        "wall_ts_utc": "2026-06-15T10:00:11.700000+00:00",
+        "class_name": "car",
+        "confidence": 0.6649,
+        "confidence_tier": "high",
+        "tracker_id": 5,
+        "bbox": [
+          0.956168,
+          0.086967,
+          0.99921,
+          0.163401
+        ]
+      },
+      {
+        "frame_index": 117,
+        "timestamp_sec": 11.7,
+        "wall_ts_utc": "2026-06-15T10:00:11.700000+00:00",
+        "class_name": "person",
+        "confidence": 0.8019,
+        "confidence_tier": "high",
+        "tracker_id": 15,
+        "bbox": [
+          0.490564,
+          0.312335,
+          0.520833,
+          0.449691
+        ]
+      },
+      {
+        "frame_index": 134,
+        "timestamp_sec": 13.4,
+        "wall_ts_utc": "2026-06-15T10:00:13.400000+00:00",
+        "class_name": "truck",
+        "confidence": 0.594,
+        "confidence_tier": "high",
+        "tracker_id": 4,
+        "bbox": [
+          0.849294,
+          0.077181,
+          0.940675,
+          0.174961
+        ]
+      },
+      {
+        "frame_index": 134,
+        "timestamp_sec": 13.4,
+        "wall_ts_utc": "2026-06-15T10:00:13.400000+00:00",
+        "class_name": "car",
+        "confidence": 0.692,
+        "confidence_tier": "high",
+        "tracker_id": 5,
+        "bbox": [
+          0.95596,
+          0.086737,
+          0.999267,
+          0.163608
+        ]
+      },
+      {
+        "frame_index": 134,
+        "timestamp_sec": 13.4,
+        "wall_ts_utc": "2026-06-15T10:00:13.400000+00:00",
+        "class_name": "person",
+        "confidence": 0.8228,
+        "confidence_tier": "high",
+        "tracker_id": 15,
+        "bbox": [
+          0.493469,
+          0.319006,
+          0.52404,
+          0.457217
+        ]
+      },
+      {
+        "frame_index": 134,
+        "timestamp_sec": 13.4,
+        "wall_ts_utc": "2026-06-15T10:00:13.400000+00:00",
+        "class_name": "person",
+        "confidence": 0.8075,
+        "confidence_tier": "high",
+        "tracker_id": 2,
+        "bbox": [
+          0.808637,
+          0.394063,
+          0.865076,
+          0.54099
+        ]
+      },
+      {
+        "frame_index": 150,
+        "timestamp_sec": 15.0,
+        "wall_ts_utc": "2026-06-15T10:00:15+00:00",
+        "class_name": "truck",
+        "confidence": 0.7187,
+        "confidence_tier": "high",
+        "tracker_id": 4,
+        "bbox": [
+          0.849456,
+          0.077328,
+          0.940645,
+          0.174794
+        ]
+      },
+      {
+        "frame_index": 150,
+        "timestamp_sec": 15.0,
+        "wall_ts_utc": "2026-06-15T10:00:15+00:00",
+        "class_name": "car",
+        "confidence": 0.6568,
+        "confidence_tier": "high",
+        "tracker_id": 5,
+        "bbox": [
+          0.956022,
+          0.08713,
+          0.999187,
+          0.163694
+        ]
+      },
+      {
+        "frame_index": 150,
+        "timestamp_sec": 15.0,
+        "wall_ts_utc": "2026-06-15T10:00:15+00:00",
+        "class_name": "person",
+        "confidence": 0.8367,
+        "confidence_tier": "high",
+        "tracker_id": 15,
+        "bbox": [
+          0.502988,
+          0.333112,
+          0.53522,
+          0.477188
+        ]
+      },
+      {
+        "frame_index": 167,
+        "timestamp_sec": 16.7,
+        "wall_ts_utc": "2026-06-15T10:00:16.700000+00:00",
+        "class_name": "truck",
+        "confidence": 0.7141,
+        "confidence_tier": "high",
+        "tracker_id": 4,
+        "bbox": [
+          0.849783,
+          0.077448,
+          0.940694,
+          0.174498
+        ]
+      },
+      {
+        "frame_index": 167,
+        "timestamp_sec": 16.7,
+        "wall_ts_utc": "2026-06-15T10:00:16.700000+00:00",
+        "class_name": "car",
+        "confidence": 0.7074,
+        "confidence_tier": "high",
+        "tracker_id": 5,
+        "bbox": [
+          0.955983,
+          0.087146,
+          0.999132,
+          0.163607
+        ]
+      },
+      {
+        "frame_index": 184,
+        "timestamp_sec": 18.4,
+        "wall_ts_utc": "2026-06-15T10:00:18.400000+00:00",
+        "class_name": "truck",
+        "confidence": 0.7134,
+        "confidence_tier": "high",
+        "tracker_id": 4,
+        "bbox": [
+          0.850249,
+          0.07745,
+          0.940654,
+          0.173775
+        ]
+      },
+      {
+        "frame_index": 184,
+        "timestamp_sec": 18.4,
+        "wall_ts_utc": "2026-06-15T10:00:18.400000+00:00",
+        "class_name": "car",
+        "confidence": 0.7031,
+        "confidence_tier": "high",
+        "tracker_id": 5,
+        "bbox": [
+          0.955873,
+          0.086681,
+          0.999248,
+          0.163515
+        ]
+      },
+      {
+        "frame_index": 184,
+        "timestamp_sec": 18.4,
+        "wall_ts_utc": "2026-06-15T10:00:18.400000+00:00",
+        "class_name": "person",
+        "confidence": 0.8174,
+        "confidence_tier": "high",
+        "tracker_id": 2,
+        "bbox": [
+          0.794901,
+          0.388662,
+          0.853826,
+          0.544573
+        ]
+      },
+      {
+        "frame_index": 200,
+        "timestamp_sec": 20.0,
+        "wall_ts_utc": "2026-06-15T10:00:20+00:00",
+        "class_name": "truck",
+        "confidence": 0.7653,
+        "confidence_tier": "high",
+        "tracker_id": 4,
+        "bbox": [
+          0.850133,
+          0.077528,
+          0.940587,
+          0.173805
+        ]
+      },
+      {
+        "frame_index": 200,
+        "timestamp_sec": 20.0,
+        "wall_ts_utc": "2026-06-15T10:00:20+00:00",
+        "class_name": "car",
+        "confidence": 0.6712,
+        "confidence_tier": "high",
+        "tracker_id": 5,
+        "bbox": [
+          0.955952,
+          0.086985,
+          0.999267,
+          0.163687
+        ]
+      },
+      {
+        "frame_index": 200,
+        "timestamp_sec": 20.0,
+        "wall_ts_utc": "2026-06-15T10:00:20+00:00",
+        "class_name": "person",
+        "confidence": 0.795,
+        "confidence_tier": "high",
+        "tracker_id": 69,
+        "bbox": [
+          0.883963,
+          0.169295,
+          0.908235,
+          0.26755
+        ]
+      },
+      {
+        "frame_index": 200,
+        "timestamp_sec": 20.0,
+        "wall_ts_utc": "2026-06-15T10:00:20+00:00",
+        "class_name": "person",
+        "confidence": 0.7359,
+        "confidence_tier": "high",
+        "tracker_id": 70,
+        "bbox": [
+          0.917874,
+          0.183182,
+          0.939399,
+          0.268578
+        ]
+      },
+      {
+        "frame_index": 200,
+        "timestamp_sec": 20.0,
+        "wall_ts_utc": "2026-06-15T10:00:20+00:00",
+        "class_name": "person",
+        "confidence": 0.8236,
+        "confidence_tier": "high",
+        "tracker_id": 2,
+        "bbox": [
+          0.791131,
+          0.434791,
+          0.854148,
+          0.608072
+        ]
+      },
+      {
+        "frame_index": 200,
+        "timestamp_sec": 20.0,
+        "wall_ts_utc": "2026-06-15T10:00:20+00:00",
+        "class_name": "person",
+        "confidence": 0.8007,
+        "confidence_tier": "high",
+        "tracker_id": 3,
+        "bbox": [
+          0.632828,
+          0.24744,
+          0.674542,
+          0.383716
+        ]
+      },
+      {
+        "frame_index": 217,
+        "timestamp_sec": 21.7,
+        "wall_ts_utc": "2026-06-15T10:00:21.700000+00:00",
+        "class_name": "truck",
+        "confidence": 0.7075,
+        "confidence_tier": "high",
+        "tracker_id": 4,
+        "bbox": [
+          0.849598,
+          0.077291,
+          0.940917,
+          0.174429
+        ]
+      },
+      {
+        "frame_index": 217,
+        "timestamp_sec": 21.7,
+        "wall_ts_utc": "2026-06-15T10:00:21.700000+00:00",
+        "class_name": "car",
+        "confidence": 0.6307,
+        "confidence_tier": "high",
+        "tracker_id": 5,
+        "bbox": [
+          0.955985,
+          0.086917,
+          0.999292,
+          0.163576
+        ]
+      },
+      {
+        "frame_index": 217,
+        "timestamp_sec": 21.7,
+        "wall_ts_utc": "2026-06-15T10:00:21.700000+00:00",
+        "class_name": "person",
+        "confidence": 0.7105,
+        "confidence_tier": "high",
+        "tracker_id": 69,
+        "bbox": [
+          0.889965,
+          0.191384,
+          0.912441,
+          0.28235
+        ]
+      },
+      {
+        "frame_index": 217,
+        "timestamp_sec": 21.7,
+        "wall_ts_utc": "2026-06-15T10:00:21.700000+00:00",
+        "class_name": "person",
+        "confidence": 0.812,
+        "confidence_tier": "high",
+        "tracker_id": 2,
+        "bbox": [
+          0.788081,
+          0.48871,
+          0.857011,
+          0.679729
+        ]
+      },
+      {
+        "frame_index": 234,
+        "timestamp_sec": 23.4,
+        "wall_ts_utc": "2026-06-15T10:00:23.400000+00:00",
+        "class_name": "truck",
+        "confidence": 0.6901,
+        "confidence_tier": "high",
+        "tracker_id": 4,
+        "bbox": [
+          0.84923,
+          0.077262,
+          0.940879,
+          0.174789
+        ]
+      },
+      {
+        "frame_index": 234,
+        "timestamp_sec": 23.4,
+        "wall_ts_utc": "2026-06-15T10:00:23.400000+00:00",
+        "class_name": "car",
+        "confidence": 0.6518,
+        "confidence_tier": "high",
+        "tracker_id": 5,
+        "bbox": [
+          0.956049,
+          0.087219,
+          0.99924,
+          0.163605
+        ]
+      }
+    ],
+    "vlm_analyses": [
+      {
+        "vlm_id": "vlm_run_real_audit_f000000",
+        "frame_id": "run_real_audit_f000000",
+        "provider": "deterministic_fallback",
+        "status": "fallback",
+        "scene_summary": "Fallback summary from detector metadata only: car (count=1), person (count=3), truck (count=1) observed on frame run_real_audit_f000000.",
+        "observed_activity": "unverified_without_vlm",
+        "visible_objects": [
+          "car (count=1)",
+          "person (count=3)",
+          "truck (count=1)"
+        ],
+        "direct_observations": [
+          "Detector reported 1 'car' bounding box(es) (1 high-confidence) at t=0.00s.",
+          "Detector reported 3 'person' bounding box(es) (3 high-confidence) at t=0.00s.",
+          "Detector reported 1 'truck' bounding box(es) (1 high-confidence) at t=0.00s."
+        ],
+        "ai_interpretations": [],
+        "salient_attributes": [],
+        "zone_context": "unverified_without_vlm",
+        "relevant_events": [],
+        "uncertainty_notes": [
+          "VLM analysis bypassed/degraded (GEMINI_API_KEY not configured).",
+          "Visual appearance details, attire, and scene context cannot be verified without VLM."
+        ],
+        "latency_ms": 0.162,
+        "error_message": "GEMINI_API_KEY not configured"
+      },
+      {
+        "vlm_id": "vlm_run_real_audit_f000017",
+        "frame_id": "run_real_audit_f000017",
+        "provider": "deterministic_fallback",
+        "status": "fallback",
+        "scene_summary": "Fallback summary from detector metadata only: car (count=1), truck (count=1) observed on frame run_real_audit_f000017.",
+        "observed_activity": "unverified_without_vlm",
+        "visible_objects": [
+          "car (count=1)",
+          "truck (count=1)"
+        ],
+        "direct_observations": [
+          "Detector reported 1 'car' bounding box(es) (1 high-confidence) at t=1.70s.",
+          "Detector reported 1 'truck' bounding box(es) (1 high-confidence) at t=1.70s."
+        ],
+        "ai_interpretations": [],
+        "salient_attributes": [],
+        "zone_context": "unverified_without_vlm",
+        "relevant_events": [],
+        "uncertainty_notes": [
+          "VLM analysis bypassed/degraded (GEMINI_API_KEY not configured).",
+          "Visual appearance details, attire, and scene context cannot be verified without VLM."
+        ],
+        "latency_ms": 0.07,
+        "error_message": "GEMINI_API_KEY not configured"
+      },
+      {
+        "vlm_id": "vlm_run_real_audit_f000084",
+        "frame_id": "run_real_audit_f000084",
+        "provider": "deterministic_fallback",
+        "status": "fallback",
+        "scene_summary": "Fallback summary from detector metadata only: car (count=1), person (count=2), truck (count=1) observed on frame run_real_audit_f000084.",
+        "observed_activity": "unverified_without_vlm",
+        "visible_objects": [
+          "car (count=1)",
+          "person (count=2)",
+          "truck (count=1)"
+        ],
+        "direct_observations": [
+          "Detector reported 1 'car' bounding box(es) (1 high-confidence) at t=8.40s.",
+          "Detector reported 2 'person' bounding box(es) (2 high-confidence) at t=8.40s.",
+          "Detector reported 1 'truck' bounding box(es) (1 high-confidence) at t=8.40s."
+        ],
+        "ai_interpretations": [],
+        "salient_attributes": [],
+        "zone_context": "unverified_without_vlm",
+        "relevant_events": [],
+        "uncertainty_notes": [
+          "VLM analysis bypassed/degraded (GEMINI_API_KEY not configured).",
+          "Visual appearance details, attire, and scene context cannot be verified without VLM."
+        ],
+        "latency_ms": 0.077,
+        "error_message": "GEMINI_API_KEY not configured"
+      },
+      {
+        "vlm_id": "vlm_run_real_audit_f000150",
+        "frame_id": "run_real_audit_f000150",
+        "provider": "deterministic_fallback",
+        "status": "fallback",
+        "scene_summary": "Fallback summary from detector metadata only: car (count=1), person (count=1), truck (count=1) observed on frame run_real_audit_f000150.",
+        "observed_activity": "unverified_without_vlm",
+        "visible_objects": [
+          "car (count=1)",
+          "person (count=1)",
+          "truck (count=1)"
+        ],
+        "direct_observations": [
+          "Detector reported 1 'car' bounding box(es) (1 high-confidence) at t=15.00s.",
+          "Detector reported 1 'person' bounding box(es) (1 high-confidence) at t=15.00s.",
+          "Detector reported 1 'truck' bounding box(es) (1 high-confidence) at t=15.00s."
+        ],
+        "ai_interpretations": [],
+        "salient_attributes": [],
+        "zone_context": "unverified_without_vlm",
+        "relevant_events": [],
+        "uncertainty_notes": [
+          "VLM analysis bypassed/degraded (GEMINI_API_KEY not configured).",
+          "Visual appearance details, attire, and scene context cannot be verified without VLM."
+        ],
+        "latency_ms": 0.057,
+        "error_message": "GEMINI_API_KEY not configured"
+      },
+      {
+        "vlm_id": "vlm_run_real_audit_f000200",
+        "frame_id": "run_real_audit_f000200",
+        "provider": "deterministic_fallback",
+        "status": "fallback",
+        "scene_summary": "Fallback summary from detector metadata only: car (count=1), person (count=4), truck (count=1) observed on frame run_real_audit_f000200.",
+        "observed_activity": "unverified_without_vlm",
+        "visible_objects": [
+          "car (count=1)",
+          "person (count=4)",
+          "truck (count=1)"
+        ],
+        "direct_observations": [
+          "Detector reported 1 'car' bounding box(es) (1 high-confidence) at t=20.00s.",
+          "Detector reported 4 'person' bounding box(es) (4 high-confidence) at t=20.00s.",
+          "Detector reported 1 'truck' bounding box(es) (1 high-confidence) at t=20.00s."
+        ],
+        "ai_interpretations": [],
+        "salient_attributes": [],
+        "zone_context": "unverified_without_vlm",
+        "relevant_events": [],
+        "uncertainty_notes": [
+          "VLM analysis bypassed/degraded (GEMINI_API_KEY not configured).",
+          "Visual appearance details, attire, and scene context cannot be verified without VLM."
+        ],
+        "latency_ms": 0.054,
+        "error_message": "GEMINI_API_KEY not configured"
+      },
+      {
+        "vlm_id": "vlm_run_real_audit_f000234",
+        "frame_id": "run_real_audit_f000234",
+        "provider": "deterministic_fallback",
+        "status": "fallback",
+        "scene_summary": "Fallback summary from detector metadata only: car (count=1), truck (count=1) observed on frame run_real_audit_f000234.",
+        "observed_activity": "unverified_without_vlm",
+        "visible_objects": [
+          "car (count=1)",
+          "truck (count=1)"
+        ],
+        "direct_observations": [
+          "Detector reported 1 'car' bounding box(es) (1 high-confidence) at t=23.40s.",
+          "Detector reported 1 'truck' bounding box(es) (1 high-confidence) at t=23.40s."
+        ],
+        "ai_interpretations": [],
+        "salient_attributes": [],
+        "zone_context": "unverified_without_vlm",
+        "relevant_events": [],
+        "uncertainty_notes": [
+          "VLM analysis bypassed/degraded (GEMINI_API_KEY not configured).",
+          "Visual appearance details, attire, and scene context cannot be verified without VLM."
+        ],
+        "latency_ms": 0.051,
+        "error_message": "GEMINI_API_KEY not configured"
+      }
+    ],
+    "default_2fps_simple_iou_comparison": {
+      "runtime_sec": 9.775,
+      "pipeline_metrics": {
+        "frames_read": 250,
+        "frames_indexed": 50,
+        "dropped_frames": 0,
+        "telemetry_samples_count": 0,
+        "matched_telemetry_frames": 0,
+        "interpolated_telemetry_frames": 0,
+        "missing_telemetry_frames": 50,
+        "detector_model": "yolov8n.pt",
+        "tracking_mode": "simple_iou",
+        "detections_count": 426,
+        "high_conf_detections": 400,
+        "low_conf_detections": 26,
+        "tracks_count": 160,
+        "vlm_keyframes_selected": 6,
+        "vlm_ok_count": 0,
+        "vlm_fallback_count": 6,
+        "observations_count": 426
+      },
+      "frames_processed": 50,
+      "detections_total": 426,
+      "high_conf_detections": 400,
+      "low_conf_detections": 26,
+      "tracks_count": 160,
+      "sample_annotated_frames": [
+        {
+          "frame_id": "run_real_audit_2fps_iou_f000000",
+          "frame_index": 0,
+          "timestamp_sec": 0.0,
+          "annotated_path": "benchmarks/results/perception_samples/vtest_iou2fps_f000000_annotated.jpg",
+          "detections_count": 5
+        },
+        {
+          "frame_id": "run_real_audit_2fps_iou_f000050",
+          "frame_index": 50,
+          "timestamp_sec": 5.0,
+          "annotated_path": "benchmarks/results/perception_samples/vtest_iou2fps_f000050_annotated.jpg",
+          "detections_count": 7
+        },
+        {
+          "frame_id": "run_real_audit_2fps_iou_f000125",
+          "frame_index": 125,
+          "timestamp_sec": 12.5,
+          "annotated_path": "benchmarks/results/perception_samples/vtest_iou2fps_f000125_annotated.jpg",
+          "detections_count": 9
+        },
+        {
+          "frame_id": "run_real_audit_2fps_iou_f000235",
+          "frame_index": 235,
+          "timestamp_sec": 23.5,
+          "annotated_path": "benchmarks/results/perception_samples/vtest_iou2fps_f000235_annotated.jpg",
+          "detections_count": 10
+        }
+      ]
+    }
+  }
+}

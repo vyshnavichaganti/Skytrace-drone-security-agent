@@ -1,0 +1,21 @@
+{
+  "scenario_id": "sim_05_repeated_vehicle_patrol_a",
+  "title": "Repeated Similar Vehicle Appearance (Patrol A)",
+  "category": "repeated_similar_vehicle",
+  "description": "Initial patrol observing a black Ford F-150 pickup near the loading bay.",
+  "fps_simulated": 0.5,
+  "frames": [
+    {
+      "frame_index": 0,
+      "timestamp_sec": 0.0,
+      "zone_id": "zone_loading_bay",
+      "description": "Black Ford F-150 pickup truck stopped near the loading bay."
+    },
+    {
+      "frame_index": 1,
+      "timestamp_sec": 2.0,
+      "zone_id": "zone_loading_bay",
+      "description": "Black pickup truck leaving the loading bay."
+    }
+  ]
+}

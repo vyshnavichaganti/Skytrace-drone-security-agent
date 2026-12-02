@@ -1,0 +1,33 @@
+{
+  "scenario_id": "sim_03_vehicle_remaining_entrance",
+  "title": "Vehicle Remaining Near Entrance",
+  "category": "stationary_vehicle",
+  "description": "Blue truck parked near the main entrance across multiple frames, later approached by a person.",
+  "fps_simulated": 0.2,
+  "frames": [
+    {
+      "frame_index": 0,
+      "timestamp_sec": 0.0,
+      "zone_id": "zone_entrance",
+      "description": "Frame 1: Blue truck parked near the main entrance."
+    },
+    {
+      "frame_index": 1,
+      "timestamp_sec": 5.0,
+      "zone_id": "zone_entrance",
+      "description": "Frame 2: The same blue truck remains near the entrance."
+    },
+    {
+      "frame_index": 2,
+      "timestamp_sec": 10.0,
+      "zone_id": "zone_entrance",
+      "description": "Frame 3: A person wearing a red jacket approaches the truck."
+    },
+    {
+      "frame_index": 3,
+      "timestamp_sec": 20.0,
+      "zone_id": "zone_entrance",
+      "description": "Frame 4: Blue truck idling near the main entrance."
+    }
+  ]
+}

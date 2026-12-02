@@ -1,0 +1,38 @@
+{
+  "executed_at": "2026-12-01T11:41:33.485902+00:00",
+  "videos_dir_files": [],
+  "gemini_key_configured": false,
+  "outcomes": [
+    {
+      "component": "yolo_object_detection",
+      "status": "failed",
+      "input_source": "Generated temporary OpenCV AVI clip (5 frames, 640x480) because data/videos/ contains no real drone video clip.",
+      "model_and_config": "UltralyticsYOLODetector(weights=yolov8n.pt, device=cpu, conf=0.45, weights_file_present_locally=False)",
+      "frames_tested": 5,
+      "runtime_sec": 0.0446,
+      "actual_outputs": [],
+      "error_message": "Local YOLO weights 'yolov8n.pt' not found in workspace; offline/sandboxed run avoided unverified network weight download."
+    },
+    {
+      "component": "gemini_vision_vlm",
+      "status": "skipped_unavailable",
+      "input_source": "Live API check skipped (no GEMINI_API_KEY configured)",
+      "model_and_config": "model=gemini-2.5-flash, api_key_configured=False",
+      "frames_tested": 0,
+      "runtime_sec": 0.0,
+      "actual_outputs": [],
+      "error_message": "GEMINI_API_KEY is unset/empty; SKYTRACE intentionally falls back to MockFallbackVLMProvider and deterministic_fallback analyst mode."
+    },
+    {
+      "component": "gemini_llm_analyst",
+      "status": "skipped_unavailable",
+      "input_source": "Live API check skipped (no GEMINI_API_KEY configured)",
+      "model_and_config": "model=gemini-2.5-flash, api_key_configured=False",
+      "frames_tested": 0,
+      "runtime_sec": 0.0,
+      "actual_outputs": [],
+      "error_message": "GEMINI_API_KEY is unset/empty; SKYTRACE intentionally falls back to MockFallbackVLMProvider and deterministic_fallback analyst mode."
+    }
+  ],
+  "summary_note": "Validation reflects actual local environment capability. Deterministic text-based and OpenCV/mock-detector workflows remain fully operational."
+}

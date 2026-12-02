@@ -1,0 +1,27 @@
+{
+  "scenario_id": "sim_04_person_restricted",
+  "title": "Person Approaching Restricted Area",
+  "category": "restricted_area_approach",
+  "description": "Individual wearing a dark hoodie approaches and loiters near the restricted server yard.",
+  "fps_simulated": 0.25,
+  "frames": [
+    {
+      "frame_index": 0,
+      "timestamp_sec": 0.0,
+      "zone_id": "zone_restricted_yard",
+      "description": "Person wearing a dark hoodie walking near the restricted area fence."
+    },
+    {
+      "frame_index": 1,
+      "timestamp_sec": 4.0,
+      "zone_id": "zone_restricted_yard",
+      "description": "Person wearing a dark hoodie approaches the restricted area gate with a backpack."
+    },
+    {
+      "frame_index": 2,
+      "timestamp_sec": 12.0,
+      "zone_id": "zone_restricted_yard",
+      "description": "Person wearing a dark hoodie loitering beside the restricted server yard."
+    }
+  ]
+}

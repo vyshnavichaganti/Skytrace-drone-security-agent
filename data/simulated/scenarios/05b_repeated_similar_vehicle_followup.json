@@ -1,0 +1,21 @@
+{
+  "scenario_id": "sim_05b_repeated_vehicle_patrol_b",
+  "title": "Repeated Similar Vehicle Appearance (Patrol B)",
+  "category": "repeated_similar_vehicle",
+  "description": "Subsequent patrol observing a visually/descriptively similar black Ford F-150 pickup near the entrance.",
+  "fps_simulated": 0.5,
+  "frames": [
+    {
+      "frame_index": 0,
+      "timestamp_sec": 0.0,
+      "zone_id": "zone_entrance",
+      "description": "Black Ford F-150 pickup truck parked near the main entrance."
+    },
+    {
+      "frame_index": 1,
+      "timestamp_sec": 4.0,
+      "zone_id": "zone_entrance",
+      "description": "Black pickup truck idling near the main entrance."
+    }
+  ]
+}
