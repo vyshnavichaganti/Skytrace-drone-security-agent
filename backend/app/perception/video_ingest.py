@@ -4,10 +4,12 @@ from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from typing import Optional, Union
+from typing import TYPE_CHECKING, Any, Optional, Union
 
-import cv2
 from pydantic import BaseModel, Field
+
+if TYPE_CHECKING:
+    import cv2
 
 from backend.app.memory.repository import EventMemoryRepository
 from backend.app.schemas import (
@@ -81,7 +83,19 @@ def make_frame_id(run_id: str, frame_index: int) -> str:
     return f"{run_id}_f{frame_index:06d}"
 
 
-def _open_capture(video_path: Union[Path, str]) -> tuple[Path, cv2.VideoCapture]:
+def _require_cv2() -> Any:
+    """Lazily import OpenCV so non-video API startup does not require opencv-python."""
+    try:
+        import cv2
+    except ImportError as exc:
+        raise VideoIngestError(
+            "OpenCV (opencv-python) is required for video frame extraction."
+        ) from exc
+    return cv2
+
+
+def _open_capture(video_path: Union[Path, str]) -> tuple[Path, "cv2.VideoCapture"]:
+    cv2 = _require_cv2()
     path = Path(video_path)
     if not path.exists() or not path.is_file():
         raise UnsupportedVideoError(f"Video file not found: {path}")
@@ -99,6 +113,7 @@ def _open_capture(video_path: Union[Path, str]) -> tuple[Path, cv2.VideoCapture]
 
 def probe_video(video_path: Union[Path, str]) -> VideoMetadata:
     """Inspect video stream metadata without extracting frames."""
+    cv2 = _require_cv2()
     path, cap = _open_capture(video_path)
     try:
         fps = float(cap.get(cv2.CAP_PROP_FPS) or 0.0)
@@ -137,6 +152,7 @@ def extract_frames(
     if target_fps <= 0.0:
         raise ValueError("target_fps must be > 0.0")
 
+    cv2 = _require_cv2()
     metadata = probe_video(video_path)
     effective_fps = min(target_fps, metadata.fps_source)
     sample_period_sec = 1.0 / effective_fps

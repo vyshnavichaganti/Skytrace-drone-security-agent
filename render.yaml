@@ -5,7 +5,7 @@ services:
     # Persistent Disk requires a paid Render instance plan (Starter or higher).
     # Free tier uses an ephemeral filesystem that resets SQLite databases on restart/redeploy.
     plan: starter
-    buildCommand: pip install -r backend/requirements.txt
+    buildCommand: pip install -r backend/requirements-render.txt
     # Single worker is mandatory for SQLite WAL file locking on a single attached disk.
     startCommand: uvicorn backend.app.main:app --host 0.0.0.0 --port $PORT --workers 1
     healthCheckPath: /health
