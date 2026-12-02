@@ -171,15 +171,40 @@ class AlertEngine:
         rules: Optional[RulesRegistry] = None,
         *,
         enable_dedup: bool = True,
+        replay_canonical_run_id: Optional[str] = None,
     ) -> None:
         self.repo = repo
         self.rules = rules or RulesRegistry.from_yaml()
         self.enable_dedup = enable_dedup
+        self.replay_canonical_run_id = replay_canonical_run_id
         self._alert_seq = len(self.repo.list_alerts(limit=10000))
         # Tracks active alerts by (run_id, rule_id, zone_id, subject_key) -> Alert
         self._active_by_key: dict[tuple[str, str, str, str], Alert] = {}
         # Tracks rules already emitted for a specific continuous event_id
         self._event_rule_alerts: dict[tuple[str, str], Alert] = {}
+        self._canonical_replay_alerts: Optional[list[Alert]] = None
+        self._replay_suppressed_keys: set[tuple[str, str]] = set()
+
+    def _find_canonical_replay_alert(
+        self,
+        rule_id: str,
+        zone_id: str,
+    ) -> Optional[Alert]:
+        """Return matching prior alert from canonical run so replays suppress duplicate alerts."""
+        if self.replay_canonical_run_id is None:
+            return None
+        if self._canonical_replay_alerts is None:
+            self._canonical_replay_alerts = self.repo.list_alerts(
+                run_id=self.replay_canonical_run_id,
+                limit=200,
+            )
+        for prior in self._canonical_replay_alerts:
+            if prior.rule_trace.get("zone_id") != zone_id:
+                continue
+            supporting = prior.rule_trace.get("supporting_rules") or []
+            if prior.rule_id == rule_id or rule_id in supporting:
+                return prior
+        return None
 
     def _next_alert_id(self, run_id: str) -> str:
         self._alert_seq += 1
@@ -712,6 +737,24 @@ class AlertEngine:
 
             if consolidate_night and rule_eval.rule_id == "RULE_AFTER_HOURS_ACTIVITY":
                 continue
+
+            if self.enable_dedup and self.replay_canonical_run_id is not None:
+                canonical_match = self._find_canonical_replay_alert(
+                    rule_eval.rule_id, zone.zone_id
+                )
+                if canonical_match is not None:
+                    replay_key = (event.event_id, canonical_match.alert_id)
+                    if replay_key not in self._replay_suppressed_keys:
+                        self._replay_suppressed_keys.add(replay_key)
+                        updated_canonical = self.repo.increment_alert_suppression(
+                            canonical_match.alert_id,
+                            new_cooldown_until_ts=None,
+                            additional_observation_ids=None,
+                            additional_frame_ids=None,
+                            latest_timestamp_sec=None,
+                        )
+                        outcome.suppressed_alert_ids.append(updated_canonical.alert_id)
+                    continue
 
             is_consolidated_night_loiter = bool(
                 consolidate_night

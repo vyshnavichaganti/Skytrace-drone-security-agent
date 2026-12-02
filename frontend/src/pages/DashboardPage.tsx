@@ -70,7 +70,11 @@ export function DashboardPage() {
     try {
       const res = await apiClient.runScenario(selectedScenario);
       setRunFeedback(
-        `Executed '${res.scenario_name}' as ${res.run.run_id}: ${res.frames_count} frames, ${res.observations_count} observations, ${res.events_count} events, ${res.alerts_created_count} alert(s) created.`
+        `Executed '${res.scenario_name}' as ${res.run.run_id}: ${res.frames_count} frames, ${res.observations_count} observations, ${res.events_count} events, ${res.alerts_created_count} alert(s) created${
+          res.suppressed_alerts_count > 0
+            ? ` (${res.suppressed_alerts_count} replay duplicate suppressed)`
+            : ""
+        }.`
       );
       await loadSummary();
     } catch (err) {

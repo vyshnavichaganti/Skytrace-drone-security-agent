@@ -189,25 +189,50 @@ def test_canonical_03_normal_day_and_replay_idempotency_three_times(
             assert body["run"]["video_origin"] == "synthetic_replay"
             assert body["run"]["pipeline_metrics"]["is_replay"] is True
 
-    # Separate PatrolRun records preserved, ZERO duplicated frames/obs/events/alerts in DB
+    # Separate PatrolRun records with full persisted frames/obs/events, ZERO duplicate alerts
     assert len(set(run_ids)) == 3
     dash = canonical_client.get("/api/dashboard/summary").json()
     assert dash["total_patrols"] == 3
-    assert dash["total_frames"] == 3
-    assert dash["total_observations"] == 3
-    assert dash["total_events"] == 2
+    assert dash["total_frames"] == 9
+    assert dash["total_observations"] == 9
+    assert dash["total_events"] == 6
     assert dash["total_alerts"] == 0
     assert dash["total_suppressed_alerts"] == 0
+    for rid in run_ids:
+        brief = dash["patrol_summaries_brief"][rid]
+        assert brief["frames_count"] == 3
+        assert brief["events_count"] == 2
+        assert dash["patrol_latest_telemetry"].get(rid) is not None
 
-    # Alert-producing scenario replayed 3 times also emits zero duplicate events/alerts
-    for _ in range(3):
+    # Alert-producing scenario replayed 3 times persists frames/obs/events per patrol while deduplicating alerts
+    loiter_run_ids: list[str] = []
+    for idx in range(3):
         r_loiter = canonical_client.post("/api/scenarios/01_night_loiter/run", json={})
         assert r_loiter.status_code == 200
+        lb = r_loiter.json()
+        loiter_run_ids.append(lb["run"]["run_id"])
+        assert lb["frames_count"] == 4
+        assert lb["observations_count"] == 4
+        assert lb["events_count"] == 1
+        if idx == 0:
+            assert lb["alerts_created_count"] == 1
+            assert lb["suppressed_alerts_count"] == 0
+        else:
+            assert lb["alerts_created_count"] == 0
+            assert lb["suppressed_alerts_count"] == 1
 
     dash_after = canonical_client.get("/api/dashboard/summary").json()
     assert dash_after["total_patrols"] == 6
-    assert dash_after["total_events"] == 3  # 2 from normal_day + 1 from night_loiter
+    assert dash_after["total_frames"] == 21  # 3*3 normal_day + 3*4 night_loiter
+    assert dash_after["total_observations"] == 21
+    assert dash_after["total_events"] == 9  # 3*2 from normal_day + 3*1 from night_loiter
     assert dash_after["total_alerts"] == 1  # single HIGH night loiter alert only
+    assert dash_after["total_suppressed_alerts"] == 2
+    for rid in loiter_run_ids:
+        brief = dash_after["patrol_summaries_brief"][rid]
+        assert brief["frames_count"] == 4
+        assert brief["events_count"] == 1
+        assert dash_after["patrol_latest_telemetry"].get(rid) is not None
 
 
 def test_main_gate_night_loiter_boundary_and_unrelated_after_hours_preserved(
@@ -320,19 +345,24 @@ frames:
         GEMINI_API_KEY="",
     )
     with TestClient(create_app(cfg, scenarios_dir=scenarios_dir)) as client:
-        # 1. Run 02_f150_repeat_entry twice -> 2 PatrolRun records, 0 duplicated frames/obs/events/alerts
+        # 1. Run 02_f150_repeat_entry twice -> 2 persisted PatrolRun records, 1 active alert + 1 suppressed
         r1 = client.post("/api/scenarios/02_f150_repeat_entry/run", json={}).json()
         r2 = client.post("/api/scenarios/02_f150_repeat_entry/run", json={}).json()
         assert r1["run"]["run_id"] != r2["run"]["run_id"]
         assert r2["run"]["pipeline_metrics"]["is_replay"] is True
+        assert r2["frames_count"] == 3
+        assert r2["observations_count"] == 3
+        assert r2["events_count"] == 3
         assert r2["alerts_created_count"] == 0
+        assert r2["suppressed_alerts_count"] == 1
 
         d_mid = client.get("/api/dashboard/summary").json()
         assert d_mid["total_patrols"] == 2
-        assert d_mid["total_frames"] == 3
-        assert d_mid["total_observations"] == 3
-        assert d_mid["total_events"] == 3
+        assert d_mid["total_frames"] == 6
+        assert d_mid["total_observations"] == 6
+        assert d_mid["total_events"] == 6
         assert d_mid["total_alerts"] == 1
+        assert d_mid["total_suppressed_alerts"] == 1
 
         # 2. Run genuinely new patrol with different scenario_id containing the same Blue Ford F-150
         r_new = client.post("/api/scenarios/02b_new_f150_patrol/run", json={}).json()
@@ -343,9 +373,9 @@ frames:
 
         d_after = client.get("/api/dashboard/summary").json()
         assert d_after["total_patrols"] == 3
-        assert d_after["total_frames"] == 4
-        assert d_after["total_observations"] == 4
-        assert d_after["total_events"] == 4
+        assert d_after["total_frames"] == 7
+        assert d_after["total_observations"] == 7
+        assert d_after["total_events"] == 7
 
 
 def test_numeric_simulated_telemetry_synchronization_via_api(tmp_path: Path) -> None:
@@ -696,15 +726,109 @@ def test_different_scenarios_do_not_share_global_replay_state(tmp_path: Path) ->
         assert l1["alerts_created_count"] == 1
         assert f1["alerts_created_count"] == 1
 
-        # Replaying all three creates replay PatrolRun metadata only, zero duplicated frames/obs/events/alerts
+        # Replaying all three persists full patrol frames/obs/events while suppressing duplicate alerts
         l2 = client.post("/api/scenarios/01_night_loiter/run", json={}).json()
         f2 = client.post("/api/scenarios/02_f150_repeat_entry/run", json={}).json()
         assert l2["run"]["pipeline_metrics"]["is_replay"] is True
         assert f2["run"]["pipeline_metrics"]["is_replay"] is True
+        assert l2["frames_count"] == 4 and l2["events_count"] == 1 and l2["alerts_created_count"] == 0
+        assert f2["frames_count"] == 3 and f2["events_count"] == 3 and f2["alerts_created_count"] == 0
 
         dash = client.get("/api/dashboard/summary").json()
         assert dash["total_patrols"] == 6
-        assert dash["total_frames"] == 10
-        assert dash["total_observations"] == 10
-        assert dash["total_events"] == 6
+        assert dash["total_frames"] == 20
+        assert dash["total_observations"] == 20
+        assert dash["total_events"] == 12
         assert dash["total_alerts"] == 2
+        assert dash["total_suppressed_alerts"] == 2
+
+
+def test_replayed_scenario_persists_frames_telemetry_events_matching_dashboard_and_patrol_explorer(
+    tmp_path: Path,
+) -> None:
+    """Regression: re-running a seeded scenario must never create a 0-frame / Telemetry-missing patrol."""
+    from scripts.seed_demo import seed_canonical_demo
+
+    demo_db = tmp_path / "replay_regression.db"
+    seed_canonical_demo(db_path=demo_db, reset=True)
+
+    scenarios_dir = PROJECT_ROOT / "data" / "simulated" / "scenarios"
+    cfg = Settings(
+        _env_file=None,
+        SKYTRACE_DB_PATH=demo_db,
+        SKYTRACE_VIDEOS_DIR=tmp_path / "videos",
+        SKYTRACE_SIMULATED_DIR=PROJECT_ROOT / "data" / "simulated",
+        SKYTRACE_ARTIFACTS_DIR=tmp_path / "artifacts",
+        SKYTRACE_ZONES_CONFIG=PROJECT_ROOT / "backend" / "config" / "zones.yaml",
+        SKYTRACE_RULES_CONFIG=PROJECT_ROOT / "backend" / "config" / "rules.yaml",
+        GEMINI_API_KEY="",
+    )
+    with TestClient(create_app(cfg, scenarios_dir=scenarios_dir)) as client:
+        before = client.get("/api/dashboard/summary").json()
+        assert (before["total_patrols"], before["total_frames"], before["total_observations"], before["total_events"], before["total_alerts"]) == (3, 10, 10, 6, 2)
+
+        # Replay 01_night_loiter twice after canonical seeding
+        replay_ids: list[str] = []
+        for idx in range(2):
+            resp = client.post("/api/scenarios/01_night_loiter/run", json={})
+            assert resp.status_code == 200
+            body = resp.json()
+            rid = body["run"]["run_id"]
+            replay_ids.append(rid)
+
+            assert body["frames_count"] == 4
+            assert body["observations_count"] == 4
+            assert body["events_count"] == 1
+            assert body["alerts_created_count"] == 0
+            assert body["suppressed_alerts_count"] == 1
+
+            # Verify Patrol Explorer & sub-endpoints reflect exact persisted DB records
+            p_detail = client.get(f"/api/patrols/{rid}").json()
+            p_frames = client.get(f"/api/patrols/{rid}/frames").json()
+            p_obs = client.get(f"/api/patrols/{rid}/observations").json()
+            p_events = client.get(f"/api/patrols/{rid}/events").json()
+            p_alerts = client.get(f"/api/patrols/{rid}/alerts").json()
+
+            assert p_detail["frames_count"] == len(p_frames) == 4
+            assert p_detail["observations_count"] == len(p_obs) == 4
+            assert p_detail["events_count"] == len(p_events) == 1
+            assert p_detail["alerts_count"] == len(p_alerts) == 0
+            assert all(f["frame"]["telemetry_quality"] == "matched" for f in p_frames)
+            assert all(f["telemetry"] is not None for f in p_frames)
+            assert {r["rule_id"] for r in p_events[0]["dna"]["triggered_rules"]} >= {
+                "RULE_LOITERING",
+                "RULE_AFTER_HOURS_ACTIVITY",
+            }
+
+            dash = client.get("/api/dashboard/summary").json()
+            brief = dash["patrol_summaries_brief"][rid]
+            assert brief["frames_count"] == 4
+            assert brief["events_count"] == 1
+            assert brief["alerts_count"] == 0
+            assert brief["first_wall_ts_utc"] is not None
+            assert dash["patrol_latest_telemetry"].get(rid) is not None
+            assert dash["total_patrols"] == 4 + idx
+            assert dash["total_frames"] == 14 + idx * 4
+            assert dash["total_observations"] == 14 + idx * 4
+            assert dash["total_events"] == 7 + idx
+            assert dash["total_alerts"] == 2
+            assert dash["total_suppressed_alerts"] == idx + 1
+
+        # Running a DIFFERENT scenario afterward runs independently and emits its own alert
+        other = client.post("/api/scenarios/04_person_approaching_restricted/run", json={})
+        assert other.status_code == 200
+        ob = other.json()
+        assert ob["run"]["pipeline_metrics"]["is_replay"] is False
+        assert ob["frames_count"] == 3
+        assert ob["observations_count"] == 4  # person(f0) + person,backpack(f1) + person(f2)
+        assert ob["events_count"] == 2  # person + backpack events
+        assert ob["alerts_created_count"] == 1
+        assert ob["suppressed_alerts_count"] == 2  # 2 repeat observations suppressed on alert
+
+        final_dash = client.get("/api/dashboard/summary").json()
+        assert final_dash["total_patrols"] == 6
+        assert final_dash["total_frames"] == 21
+        assert final_dash["total_observations"] == 22
+        assert final_dash["total_events"] == 10
+        assert final_dash["total_alerts"] == 3
+        assert final_dash["total_suppressed_alerts"] == 4

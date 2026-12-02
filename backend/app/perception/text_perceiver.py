@@ -20,6 +20,7 @@ from backend.app.schemas import (
     TelemetryOrigin,
     TelemetrySample,
     UnifiedObservation,
+    VideoOrigin,
 )
 from backend.app.telemetry.sync import TelemetrySynchronizer
 
@@ -426,6 +427,7 @@ def ingest_text_scenario(
     *,
     run_id: Optional[str] = None,
     source_label: Optional[str] = None,
+    video_origin: VideoOrigin = "synthetic_scenario",
     telemetry_samples: Optional[list[TelemetrySample]] = None,
     exact_match_tolerance_sec: Optional[float] = None,
     max_sync_delta_sec: Optional[float] = None,
@@ -472,7 +474,7 @@ def ingest_text_scenario(
         PatrolRun(
             run_id=active_run_id,
             video_path=source_label or f"simulated_scenario://{scenario.scenario_id}",
-            video_origin="synthetic_scenario",
+            video_origin=video_origin,
             telemetry_origin=tel_origin,
             fps_source=scenario.fps_simulated,
             fps_analyzed=scenario.fps_simulated,

@@ -596,6 +596,7 @@ def run_simulated_scenario(
 
     scenario = load_text_scenario(scenario_path)
     requested_run_id = body.run_id if body and body.run_id else None
+    prior_canonical: Optional[PatrolRun] = None
     if requested_run_id:
         if services.repo.get_patrol_run(requested_run_id) is not None:
             raise HTTPException(
@@ -605,44 +606,10 @@ def run_simulated_scenario(
         active_run_id = requested_run_id
     else:
         active_run_id = f"run_{scenario.scenario_id}_{uuid4().hex[:6]}"
-        canonical_run = services.repo.find_canonical_patrol_for_scenario(scenario.scenario_id)
-        if canonical_run is not None:
-            canonical_frames = services.repo.list_frames(canonical_run.run_id)
-            canonical_obs = services.repo.list_observations(run_id=canonical_run.run_id, limit=5000)
-            canonical_events = services.repo.list_events(run_id=canonical_run.run_id, limit=500)
-            replay_run = services.repo.create_patrol_run(
-                PatrolRun(
-                    run_id=active_run_id,
-                    video_path=f"simulated_scenario://{scenario.scenario_id}",
-                    video_origin="synthetic_replay",
-                    telemetry_origin=canonical_run.telemetry_origin,
-                    fps_source=scenario.fps_simulated,
-                    fps_analyzed=scenario.fps_simulated,
-                    completed_at=datetime.now(timezone.utc),
-                    status="completed",
-                    pipeline_metrics={
-                        "source_mode": "text_simulated",
-                        "scenario_id": scenario.scenario_id,
-                        "idempotency_key": f"scenario:{scenario.scenario_id}",
-                        "is_replay": True,
-                        "canonical_run_id": canonical_run.run_id,
-                        "frames_indexed": len(canonical_frames),
-                        "observations_count": len(canonical_obs),
-                    },
-                )
-            )
-            return ScenarioRunResponse(
-                scenario_name=clean_name,
-                run=replay_run,
-                frames_count=len(canonical_frames),
-                observations_count=len(canonical_obs),
-                events_count=len(canonical_events),
-                alerts_created_count=0,
-                suppressed_alerts_count=0,
-                events=canonical_events,
-                alerts=[],
-                executed_at=datetime.now(timezone.utc),
-            )
+        prior_canonical = services.repo.find_canonical_patrol_for_scenario(scenario.scenario_id)
+
+    is_replay = prior_canonical is not None
+    canonical_run_id = prior_canonical.run_id if prior_canonical is not None else active_run_id
 
     exact_tol = (
         scenario.telemetry_exact_match_tolerance_sec
@@ -664,11 +631,16 @@ def run_simulated_scenario(
         services.repo,
         scenario,
         run_id=active_run_id,
+        video_origin="synthetic_replay" if is_replay else "synthetic_scenario",
         exact_match_tolerance_sec=exact_tol,
         max_sync_delta_sec=max_tol,
         stale_tolerance_sec=stale_tol,
     )
-    alert_engine = AlertEngine(services.repo, rules=services.rules_registry)
+    alert_engine = AlertEngine(
+        services.repo,
+        rules=services.rules_registry,
+        replay_canonical_run_id=prior_canonical.run_id if prior_canonical is not None else None,
+    )
     correlator = TemporalEventCorrelator(
         services.repo,
         zone_manager=services.zone_manager,
@@ -678,28 +650,46 @@ def run_simulated_scenario(
         stale_tolerance_sec=stale_tol,
     )
     corr_res = correlator.process_observations(ingest_res.observations)
+
+    # Read actual persisted SQLite counts so API responses always agree with DB/Dashboard reads
+    persisted_frames = services.repo.list_frames(active_run_id)
+    persisted_observations = services.repo.list_observations(run_id=active_run_id, limit=10000)
+    persisted_events = services.repo.list_events(run_id=active_run_id, limit=500)
+    persisted_alerts = services.repo.list_alerts(run_id=active_run_id, limit=500)
+    unique_suppressed_ids = list(dict.fromkeys(corr_res.suppressed_alert_ids))
+    persisted_suppressed_count = (
+        len(unique_suppressed_ids)
+        if is_replay
+        else sum(a.suppressed_count for a in persisted_alerts)
+    )
+
     updated_run = services.repo.update_patrol_run(
         active_run_id,
         status="completed",
         completed_at=datetime.now(timezone.utc),
         pipeline_metrics={
             **(ingest_res.run.pipeline_metrics or {}),
+            "frames_indexed": len(persisted_frames),
+            "observations_count": len(persisted_observations),
+            "events_count": len(persisted_events),
+            "alerts_created_count": len(persisted_alerts),
+            "suppressed_alerts_count": persisted_suppressed_count,
             "idempotency_key": f"scenario:{scenario.scenario_id}",
-            "is_replay": False,
-            "canonical_run_id": active_run_id,
+            "is_replay": is_replay,
+            "canonical_run_id": canonical_run_id,
         },
     )
 
     return ScenarioRunResponse(
         scenario_name=clean_name,
         run=updated_run,
-        frames_count=len(ingest_res.frames),
-        observations_count=len(ingest_res.observations),
-        events_count=len(corr_res.events),
-        alerts_created_count=len(corr_res.alerts_created),
-        suppressed_alerts_count=len(corr_res.suppressed_alert_ids),
-        events=corr_res.events,
-        alerts=corr_res.alerts_created,
+        frames_count=len(persisted_frames),
+        observations_count=len(persisted_observations),
+        events_count=len(persisted_events),
+        alerts_created_count=len(persisted_alerts),
+        suppressed_alerts_count=persisted_suppressed_count,
+        events=persisted_events,
+        alerts=persisted_alerts,
         executed_at=datetime.now(timezone.utc),
     )
 
