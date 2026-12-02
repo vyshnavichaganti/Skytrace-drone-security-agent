@@ -428,6 +428,10 @@ The scenario and benchmark datasets are synthetic and relatively small. The resu
 
 ## Testing
 
+### Final Release Verification - 2026-12-02
+
+This release includes the Drone Operations Health panel, persistent alert incident lifecycle, and Patrol Explorer evidence and tracking enhancements. Verification completed with `92 passed, 1 warning` in the backend suite, a successful frontend production build, and a passing `git diff --check`.
+
 Latest verified backend run: `92 passed, 1 warning` using the full suite. The warning is a LangChain pending-deprecation notice about the future default for `allowed_objects`.
 
 ```bash
